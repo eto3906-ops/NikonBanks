@@ -1,0 +1,1132 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#141416" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <title>Nikon D2X Bank Configurator</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+            mono: ['JetBrains Mono', 'ui-monospace', 'SFMono-Regular', 'monospace'],
+          },
+          colors: {
+            d2x: {
+              bg: '#141416',
+              card: '#1e1e22',
+              surface: '#25252b',
+              border: '#33333a',
+              text: '#f0f0f2',
+              muted: '#9b9ba6',
+              yellow: '#f7c600',
+              yellowDim: '#c9a100',
+              red: '#d93829',
+              lcdBg: '#9aa88c',
+              lcdInk: '#1c2418',
+            }
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      background-color: #141416;
+      color: #f0f0f2;
+      font-family: 'Inter', system-ui, sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* Classic Nikon monochrome top LCD preview */
+    .d2x-lcd {
+      background: linear-gradient(180deg, #a7b59a 0%, #94a386 100%);
+      color: #1a2216;
+      font-family: 'JetBrains Mono', monospace;
+      box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.35), 0 1px 0 rgba(255, 255, 255, 0.08);
+      letter-spacing: 0.06em;
+    }
+
+    /* Custom subtle scrollbars */
+    ::-webkit-scrollbar { width: 8px; height: 8px; }
+    ::-webkit-scrollbar-track { background: #141416; }
+    ::-webkit-scrollbar-thumb { background: #33333a; border-radius: 9999px; }
+    ::-webkit-scrollbar-thumb:hover { background: #4a4a54; }
+
+    /* Print Stylesheet: Crisp ink-friendly 2x2 pocket cheat sheet */
+    @media print {
+      @page {
+        size: landscape;
+        margin: 0.35in;
+      }
+      body {
+        background: #ffffff !important;
+        color: #111111 !important;
+        font-size: 10pt !important;
+      }
+      .no-print {
+        display: none !important;
+      }
+      .print-only {
+        display: block !important;
+      }
+      .print-grid {
+        display: grid !important;
+        grid-template-columns: 1fr 1fr !important;
+        gap: 12px !important;
+      }
+      .print-card {
+        border: 1.5px solid #222222 !important;
+        border-radius: 8px !important;
+        padding: 10px 12px !important;
+        background: #ffffff !important;
+        color: #111111 !important;
+        break-inside: avoid;
+        page-break-inside: avoid;
+      }
+      .print-badge {
+        background: #111111 !important;
+        color: #ffffff !important;
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+      }
+      .print-row {
+        border-bottom: 1px solid #dddddd !important;
+      }
+      .print-lcd {
+        background: #efefef !important;
+        color: #111111 !important;
+        border: 1px solid #999999 !important;
+        font-family: 'JetBrains Mono', monospace;
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+      }
+    }
+    .print-only { display: none; }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- Toast Notification Banner -->
+  <div id="toast" class="no-print fixed bottom-5 right-5 z-50 hidden transform transition-all duration-200">
+    <div class="flex items-center gap-2.5 bg-d2x-card border border-d2x-yellow/60 text-d2x-text px-4 py-3 rounded-xl shadow-2xl text-sm font-medium">
+      <span class="inline-block w-2 h-2 rounded-full bg-d2x-yellow"></span>
+      <span id="toast-msg">Saved</span>
+    </div>
+  </div>
+
+  <!-- Top Header / Command Bar -->
+  <header class="no-print sticky top-0 z-30 bg-d2x-bg/95 backdrop-blur border-b border-d2x-border">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3.5 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
+      <!-- Brand -->
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-lg bg-d2x-yellow flex items-center justify-center shadow-lg shrink-0">
+          <span class="font-mono font-extrabold text-black text-base tracking-tighter">D2X</span>
+        </div>
+        <div>
+          <div class="flex items-center gap-2">
+            <h1 class="text-lg sm:text-xl font-bold tracking-tight text-d2x-text">Nikon D2X Bank Configurator</h1>
+            <span class="hidden sm:inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-mono uppercase tracking-wider bg-d2x-surface text-d2x-yellow border border-d2x-yellow/30">Offline PWA</span>
+          </div>
+          <p class="text-xs text-d2x-muted">Shooting &amp; Custom Settings Banks (A–D) • Non-CPU &amp; Crop Factor Planner</p>
+        </div>
+      </div>
+
+      <!-- Controls -->
+      <div class="flex flex-wrap items-center gap-2">
+        <!-- Crop Factor Toggle -->
+        <div class="flex items-center bg-d2x-surface p-1 rounded-xl border border-d2x-border" role="group" aria-label="Sensor Crop Mode">
+          <button id="crop-dx-btn" onclick="setGlobalCrop('DX')" class="px-3 py-1.5 rounded-lg text-xs font-semibold transition-all">
+            DX <span class="font-mono opacity-80">1.5×</span>
+          </button>
+          <button id="crop-hsc-btn" onclick="setGlobalCrop('HSC')" class="px-3 py-1.5 rounded-lg text-xs font-semibold transition-all">
+            HSC <span class="font-mono opacity-80">2.0×</span>
+          </button>
+        </div>
+
+        <!-- Preset Setup Dropdown -->
+        <select id="preset-select" onchange="applyPreset(this.value)" aria-label="Load Preset Setup"
+          class="bg-d2x-card hover:bg-d2x-surface text-d2x-text text-xs font-medium px-3 py-2 rounded-xl border border-d2x-border focus:outline-none focus:border-d2x-yellow transition-colors cursor-pointer">
+          <option value="">Load Preset Setup...</option>
+        </select>
+
+        <!-- Manage Lenses & Options -->
+        <button onclick="openManagerModal('lenses')"
+          class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold bg-d2x-card hover:bg-d2x-surface text-d2x-text border border-d2x-border transition-colors">
+          <svg class="w-3.5 h-3.5 text-d2x-yellow" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="3"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3"/></svg>
+          <span>Lenses &amp; Options</span>
+        </button>
+
+        <!-- Print Button -->
+        <button onclick="printCheatSheet()"
+          class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-bold bg-d2x-yellow hover:bg-d2x-yellowDim text-black shadow-md transition-colors">
+          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 9V2h12v7M6 18H4a2 2 0 01-2-2v-5a2 2 0 012-2h16a2 2 0 012 2v5a2 2 0 01-2 2h-2M6 14h12v8H6v-8z"/></svg>
+          <span>Print Bank Card</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main class="no-print flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-5 space-y-5">
+
+    <!-- Sensor Spec & Global Non-CPU Reminder Strip -->
+    <section class="grid grid-cols-1 lg:grid-cols-3 gap-3">
+      <!-- Sensor Readout -->
+      <div class="bg-d2x-card border border-d2x-border rounded-2xl p-4 flex items-center justify-between gap-3">
+        <div>
+          <p class="text-[11px] uppercase tracking-wider font-semibold text-d2x-muted">Active Crop Mode</p>
+          <p id="active-crop-title" class="text-base font-bold text-d2x-yellow mt-0.5">Standard DX (1.5× Crop)</p>
+          <p id="active-crop-specs" class="text-xs font-mono text-d2x-muted mt-0.5">12.4 MP • 4288×2848 • 5 fps</p>
+        </div>
+        <div class="w-12 h-12 rounded-xl bg-d2x-surface border border-d2x-border flex items-center justify-center shrink-0">
+          <span id="active-crop-badge" class="font-mono font-extrabold text-sm text-d2x-text">1.5×</span>
+        </div>
+      </div>
+
+      <!-- Critical D2X Non-CPU Reminder -->
+      <div class="lg:col-span-2 bg-d2x-card border border-d2x-red/40 rounded-2xl p-4 flex items-start gap-3">
+        <div class="w-8 h-8 rounded-lg bg-d2x-red/15 border border-d2x-red/40 flex items-center justify-center shrink-0 mt-0.5">
+          <svg class="w-4 h-4 text-d2x-red" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 9v4m0 4h.01M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z"/></svg>
+        </div>
+        <div class="text-xs leading-relaxed">
+          <p class="font-bold text-d2x-text">
+            D2X Quirk: <span class="text-d2x-yellow">Non-CPU Lens Data is GLOBAL</span> (not saved per bank)
+          </p>
+          <p class="text-d2x-muted mt-0.5">
+            Assign the <span class="font-mono text-d2x-text bg-d2x-surface px-1.5 py-0.5 rounded border border-d2x-border">FUNC</span> button (Custom Setting <span class="font-mono text-d2x-yellow">f4</span>) to <strong class="text-d2x-text">"FV Lock / Lens data"</strong>. Hold <span class="font-mono text-d2x-text">FUNC</span> and spin the rear dial for focal length &amp; front dial for max aperture when swapping manual lenses.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4 Banks Grid (A, B, C, D) -->
+    <section id="banks-grid" class="grid grid-cols-1 md:grid-cols-2 gap-4">
+      <!-- Dynamically populated by JavaScript -->
+    </section>
+
+    <!-- Quick Lens Kit Focal Length Matrix -->
+    <section class="bg-d2x-card border border-d2x-border rounded-2xl overflow-hidden">
+      <div class="px-5 py-3.5 border-b border-d2x-border flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+        <div>
+          <h2 class="text-sm font-bold text-d2x-text">Your Lens Kit • Equivalent Focal Lengths</h2>
+          <p class="text-xs text-d2x-muted">Auto-calculated for Standard DX (1.5×) and High-Speed Crop (2.0×) • CPU vs Non-CPU status</p>
+        </div>
+        <button onclick="openManagerModal('lenses')" class="text-xs font-semibold text-d2x-yellow hover:underline self-start sm:self-auto">
+          + Add / Edit Lenses
+        </button>
+      </div>
+      <div class="overflow-x-auto">
+        <table class="w-full text-left border-collapse text-xs">
+          <thead>
+            <tr class="bg-d2x-surface/70 text-d2x-muted uppercase tracking-wider text-[10px]">
+              <th class="px-4 py-2.5 font-semibold">Lens</th>
+              <th class="px-3 py-2.5 font-semibold">Type</th>
+              <th class="px-3 py-2.5 font-semibold">Actual</th>
+              <th class="px-3 py-2.5 font-semibold">DX (1.5×)</th>
+              <th class="px-3 py-2.5 font-semibold">HSC (2.0×)</th>
+              <th class="px-4 py-2.5 font-semibold">D2X Field Note</th>
+            </tr>
+          </thead>
+          <tbody id="lens-matrix-body" class="divide-y divide-d2x-border">
+            <!-- Populated by JS -->
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- Footer Utility Bar -->
+    <footer class="flex flex-wrap items-center justify-between gap-3 pt-2 pb-6 text-xs text-d2x-muted border-t border-d2x-border">
+      <div class="flex items-center gap-2">
+        <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
+        <span>All edits auto-save locally to your browser (<span class="font-mono">localStorage</span>).</span>
+      </div>
+      <div class="flex flex-wrap items-center gap-2">
+        <button onclick="exportJSON()" class="px-3 py-1.5 rounded-lg bg-d2x-card hover:bg-d2x-surface border border-d2x-border text-d2x-text font-medium transition-colors">
+          Export JSON
+        </button>
+        <label class="px-3 py-1.5 rounded-lg bg-d2x-card hover:bg-d2x-surface border border-d2x-border text-d2x-text font-medium transition-colors cursor-pointer">
+          Import JSON
+          <input type="file" accept="application/json" onchange="importJSON(event)" class="hidden" />
+        </label>
+        <button onclick="openResetConfirm()" class="px-3 py-1.5 rounded-lg bg-d2x-card hover:bg-d2x-red/20 border border-d2x-red/40 text-d2x-red font-medium transition-colors">
+          Reset Defaults
+        </button>
+      </div>
+    </footer>
+  </main>
+
+  <!-- Printable Field Cheat Sheet (Shown only during window.print()) -->
+  <section id="print-sheet" class="print-only">
+    <div class="flex items-center justify-between border-b-2 border-black pb-2 mb-3">
+      <div>
+        <h1 class="text-xl font-extrabold tracking-tight text-black">NIKON D2X — BANK CHEAT SHEET</h1>
+        <p class="text-[9pt] text-gray-700 font-mono">
+          Active View: <span id="print-crop-label">DX 1.5× (12.4MP, 5 fps)</span> • Global Non-CPU Shortcut: FUNC (f4) + Rear/Front Dials
+        </p>
+      </div>
+      <div class="text-right text-[8pt] font-mono text-gray-600">
+        <div>Printed: <span id="print-date"></span></div>
+        <div>Keep in Camera Bag</div>
+      </div>
+    </div>
+    <div id="print-banks-grid" class="print-grid">
+      <!-- Populated right before print -->
+    </div>
+    <div class="mt-3 pt-2 border-t border-gray-400 text-[8pt] text-gray-700 flex justify-between font-mono">
+      <span>Reminder: Rokinon 14mm AE lock ring at f/22</span>
+      <span>TC-16A: Pre-focus near ∞, screwdriver AF fine-tunes</span>
+      <span>C90 1000mm: Mirror Lock-up / Exp. Delay ON</span>
+    </div>
+  </section>
+
+  <!-- Manager Modal (Lenses & Custom Dropdown Options) -->
+  <div id="manager-modal" class="no-print fixed inset-0 z-40 hidden bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-d2x-card border border-d2x-border rounded-2xl shadow-2xl w-full max-w-3xl max-h-[88vh] flex flex-col overflow-hidden">
+      <!-- Modal Header -->
+      <div class="px-5 py-4 border-b border-d2x-border flex items-center justify-between">
+        <div class="flex items-center gap-2">
+          <span class="w-2.5 h-2.5 rounded-sm bg-d2x-yellow"></span>
+          <h3 class="text-base font-bold text-d2x-text">Manage Lens Kit &amp; Dropdown Options</h3>
+        </div>
+        <button onclick="closeManagerModal()" class="p-1.5 rounded-lg text-d2x-muted hover:text-d2x-text hover:bg-d2x-surface transition-colors" aria-label="Close">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+        </button>
+      </div>
+
+      <!-- Tabs -->
+      <div class="px-5 pt-3 border-b border-d2x-border flex gap-2">
+        <button id="tab-lenses" onclick="switchManagerTab('lenses')" class="px-3.5 py-2 text-xs font-semibold rounded-t-lg border-b-2 transition-colors">
+          Lenses
+        </button>
+        <button id="tab-options" onclick="switchManagerTab('options')" class="px-3.5 py-2 text-xs font-semibold rounded-t-lg border-b-2 transition-colors">
+          Dropdown Options
+        </button>
+      </div>
+
+      <!-- Tab Content -->
+      <div class="p-5 overflow-y-auto flex-1 space-y-5">
+        <!-- Lenses Tab -->
+        <div id="panel-lenses" class="space-y-4">
+          <form id="add-lens-form" onsubmit="handleAddLens(event)" class="bg-d2x-surface border border-d2x-border rounded-xl p-4 space-y-3">
+            <h4 class="text-xs font-bold uppercase tracking-wider text-d2x-yellow">Add New Lens</h4>
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5">
+              <input id="new-lens-name" required type="text" placeholder="Lens name (e.g., 35mm f/2D)"
+                class="sm:col-span-2 bg-d2x-bg border border-d2x-border rounded-lg px-3 py-2 text-xs text-d2x-text focus:outline-none focus:border-d2x-yellow" />
+              <input id="new-lens-min" required type="number" min="1" max="5000" placeholder="Min mm"
+                class="bg-d2x-bg border border-d2x-border rounded-lg px-3 py-2 text-xs text-d2x-text focus:outline-none focus:border-d2x-yellow" />
+              <input id="new-lens-max" type="number" min="1" max="5000" placeholder="Max mm (opt)"
+                class="bg-d2x-bg border border-d2x-border rounded-lg px-3 py-2 text-xs text-d2x-text focus:outline-none focus:border-d2x-yellow" />
+              <input id="new-lens-aperture" required type="text" placeholder="Max f/ (e.g., f/2.8)"
+                class="bg-d2x-bg border border-d2x-border rounded-lg px-3 py-2 text-xs text-d2x-text focus:outline-none focus:border-d2x-yellow" />
+              <select id="new-lens-cpu" class="bg-d2x-bg border border-d2x-border rounded-lg px-3 py-2 text-xs text-d2x-text focus:outline-none focus:border-d2x-yellow">
+                <option value="CPU">CPU (Auto Metering)</option>
+                <option value="Non-CPU">Non-CPU (Manual Data)</option>
+              </select>
+              <input id="new-lens-note" type="text" placeholder="Field note (optional)"
+                class="sm:col-span-2 bg-d2x-bg border border-d2x-border rounded-lg px-3 py-2 text-xs text-d2x-text focus:outline-none focus:border-d2x-yellow" />
+            </div>
+            <button type="submit" class="px-4 py-2 rounded-lg bg-d2x-yellow hover:bg-d2x-yellowDim text-black font-bold text-xs transition-colors">
+              + Add Lens to Kit
+            </button>
+          </form>
+
+          <div id="manager-lens-list" class="space-y-2">
+            <!-- Populated by JS -->
+          </div>
+        </div>
+
+        <!-- Dropdown Options Tab -->
+        <div id="panel-options" class="hidden space-y-4">
+          <p class="text-xs text-d2x-muted">Add custom options that will immediately appear inside every bank card's dropdown menus.</p>
+          <div id="manager-options-container" class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <!-- Populated by JS -->
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Quick Add Option Modal (Triggered from "+ Add New Option..." inside any dropdown) -->
+  <div id="quick-add-modal" class="no-print fixed inset-0 z-50 hidden bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
+    <form onsubmit="submitQuickAddOption(event)" class="bg-d2x-card border border-d2x-border rounded-2xl p-5 w-full max-w-sm shadow-2xl space-y-4">
+      <h3 class="text-sm font-bold text-d2x-text">Add New <span id="quick-add-label" class="text-d2x-yellow">Option</span></h3>
+      <input id="quick-add-input" required type="text" placeholder="Enter new value..."
+        class="w-full bg-d2x-bg border border-d2x-border rounded-xl px-3.5 py-2.5 text-sm text-d2x-text focus:outline-none focus:border-d2x-yellow" />
+      <div class="flex justify-end gap-2">
+        <button type="button" onclick="closeQuickAddModal()" class="px-3.5 py-2 rounded-lg text-xs font-semibold bg-d2x-surface text-d2x-text border border-d2x-border">
+          Cancel
+        </button>
+        <button type="submit" class="px-4 py-2 rounded-lg text-xs font-bold bg-d2x-yellow text-black">
+          Add &amp; Select
+        </button>
+      </div>
+    </form>
+  </div>
+
+  <!-- Reset Confirmation Modal (No browser confirm()) -->
+  <div id="reset-modal" class="no-print fixed inset-0 z-50 hidden bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-d2x-card border border-d2x-red/50 rounded-2xl p-5 w-full max-w-sm shadow-2xl space-y-4">
+      <h3 class="text-base font-bold text-d2x-text">Reset to Default Setup?</h3>
+      <p class="text-xs text-d2x-muted leading-relaxed">
+        This will restore your original 4 banks (A–D), your preloaded 6-lens kit, and default dropdown options. Export a JSON backup first if you want to save your custom edits.
+      </p>
+      <div class="flex justify-end gap-2">
+        <button onclick="closeResetConfirm()" class="px-3.5 py-2 rounded-lg text-xs font-semibold bg-d2x-surface text-d2x-text border border-d2x-border">
+          Cancel
+        </button>
+        <button onclick="performReset()" class="px-4 py-2 rounded-lg text-xs font-bold bg-d2x-red text-white">
+          Yes, Reset
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const STORAGE_KEY = 'nikon_d2x_bank_config_v1';
+    const ADD_NEW_SENTINEL = '__ADD_NEW__';
+
+    const DEFAULT_STATE = {
+      globalCrop: 'DX', // 'DX' (1.5x) or 'HSC' (2.0x)
+      lenses: [
+        {
+          id: 'nikon-50',
+          name: 'Nikon 50mm f/1.8',
+          minMm: 50,
+          maxMm: 50,
+          aperture: 'f/1.8',
+          cpu: true,
+          note: 'Fast general prime; full matrix metering & AF.'
+        },
+        {
+          id: 'rokinon-14',
+          name: 'Rokinon 14mm f/2.8 AE-Chipped',
+          minMm: 14,
+          maxMm: 14,
+          aperture: 'f/2.8',
+          cpu: true,
+          note: 'Lock physical aperture ring to f/22 for body control.'
+        },
+        {
+          id: 'nikon-80-200',
+          name: 'Nikon 80-200mm VR',
+          minMm: 80,
+          maxMm: 200,
+          aperture: 'f/2.8-5.6',
+          cpu: true,
+          note: 'Telephoto zoom; full CPU metering & focus tracking.'
+        },
+        {
+          id: 'nippon-50-300',
+          name: 'Nippon Kogaku 50-300mm',
+          minMm: 50,
+          maxMm: 300,
+          aperture: 'f/4.5',
+          cpu: false,
+          note: 'Non-CPU: enter focal length & max f/ via FUNC + dials.'
+        },
+        {
+          id: 'nippon-50-300-tc16a',
+          name: 'Nippon 50-300mm + TC-16A (1.6×)',
+          minMm: 80,
+          maxMm: 480,
+          aperture: 'f/7.1',
+          cpu: false,
+          note: 'Pre-focus near ∞; D2X screwdriver drives TC-16A AF.'
+        },
+        {
+          id: 'celestron-c90',
+          name: 'Celestron C90 1000mm f/11 Reflex',
+          minMm: 1000,
+          maxMm: 1000,
+          aperture: 'f/11',
+          cpu: false,
+          note: 'Center-Weighted/Spot metering; Mirror Lock-up / Exp. Delay.'
+        }
+      ],
+      options: {
+        metering: ['3D Color Matrix II', 'Center-Weighted', 'Spot'],
+        wb: ['Auto', 'Daylight', 'Cloudy', 'Shade', 'Tungsten', 'Fluorescent', 'Flash', 'Preset Custom'],
+        afMode: ['AF-C Dynamic', 'AF-C Single', 'AF-S Single', 'Manual / Focus Dot'],
+        tone: ['Standard (Mode Ia)', 'Portrait (Mode Ia)', 'Vivid / Landscape (Mode IIIa)', 'Custom Curve', 'B&W'],
+        iso: ['ISO 100', 'ISO 200', 'ISO 400', 'ISO 800', 'Auto ISO (100-400)', 'Auto ISO (100-800)']
+      },
+      banks: [
+        {
+          id: 'A',
+          title: 'FAST AF / GEN',
+          lensId: 'nikon-50',
+          metering: '3D Color Matrix II',
+          wb: 'Auto',
+          afMode: 'AF-C Dynamic',
+          tone: 'Standard (Mode Ia)',
+          iso: 'Auto ISO (100-400)',
+          cropPref: 'DX',
+          expDelay: false,
+          notes: 'Everyday bank for 50mm f/1.8 and 80-200mm VR. Quick tracking & clean daylight color.'
+        },
+        {
+          id: 'B',
+          title: 'WIDE 14MM AE',
+          lensId: 'rokinon-14',
+          metering: '3D Color Matrix II',
+          wb: 'Daylight',
+          afMode: 'Manual / Focus Dot',
+          tone: 'Vivid / Landscape (Mode IIIa)',
+          iso: 'ISO 100',
+          cropPref: 'DX',
+          expDelay: false,
+          notes: 'Lock Rokinon aperture ring at f/22 for body dial control. Use green focus dot.'
+        },
+        {
+          id: 'C',
+          title: '50-300+TC16A',
+          lensId: 'nippon-50-300-tc16a',
+          metering: 'Center-Weighted',
+          wb: 'Auto',
+          afMode: 'AF-C Single',
+          tone: 'Standard (Mode Ia)',
+          iso: 'ISO 400',
+          cropPref: 'HSC',
+          expDelay: false,
+          notes: 'Pre-focus near infinity. D2X motor drives TC-16A AF. Set Non-CPU ~500mm f/7.1 via FUNC.'
+        },
+        {
+          id: 'D',
+          title: 'C90 1000MM',
+          lensId: 'celestron-c90',
+          metering: 'Spot',
+          wb: 'Daylight',
+          afMode: 'Manual / Focus Dot',
+          tone: 'Standard (Mode Ia)',
+          iso: 'ISO 200',
+          cropPref: 'DX',
+          expDelay: true,
+          notes: 'Mounted on Movo gimbal + red-dot sight. Set Non-CPU 1000mm f/11. Exp. Delay kills mirror slap.'
+        }
+      ]
+    };
+
+    const PRESETS = {
+      default: {
+        label: 'Default Mixed Kit',
+        banks: DEFAULT_STATE.banks
+      },
+      wildlife: {
+        label: 'Wildlife / Super-Telephoto Focus',
+        banks: [
+          { id: 'A', title: '80-200 ACTION', lensId: 'nikon-80-200', metering: '3D Color Matrix II', wb: 'Auto', afMode: 'AF-C Dynamic', tone: 'Standard (Mode Ia)', iso: 'Auto ISO (100-400)', cropPref: 'HSC', expDelay: false, notes: '8 fps HSC for fast birds & movement.' },
+          { id: 'B', title: '50-300 BARE', lensId: 'nippon-50-300', metering: 'Center-Weighted', wb: 'Daylight', afMode: 'Manual / Focus Dot', tone: 'Vivid / Landscape (Mode IIIa)', iso: 'ISO 200', cropPref: 'DX', expDelay: false, notes: 'Dial Non-CPU 300mm f/4.5 via FUNC.' },
+          { id: 'C', title: 'TC16A PERCHED', lensId: 'nippon-50-300-tc16a', metering: 'Spot', wb: 'Daylight', afMode: 'AF-C Single', tone: 'Standard (Mode Ia)', iso: 'ISO 400', cropPref: 'HSC', expDelay: false, notes: 'Pre-focus close to subject distance before half-press.' },
+          { id: 'D', title: 'C90 2000MM EQ', lensId: 'celestron-c90', metering: 'Spot', wb: 'Daylight', afMode: 'Manual / Focus Dot', tone: 'Standard (Mode Ia)', iso: 'ISO 400', cropPref: 'HSC', expDelay: true, notes: '2000mm equivalent reach in HSC. Tripod + cable release.' }
+        ]
+      },
+      landscape: {
+        label: 'Astro & Landscape',
+        banks: [
+          { id: 'A', title: '14MM LANDSCP', lensId: 'rokinon-14', metering: '3D Color Matrix II', wb: 'Daylight', afMode: 'Manual / Focus Dot', tone: 'Vivid / Landscape (Mode IIIa)', iso: 'ISO 100', cropPref: 'DX', expDelay: true, notes: 'f/8 hyperfocal. Aperture ring locked at f/22.' },
+          { id: 'B', title: '14MM ASTRO', lensId: 'rokinon-14', metering: 'Center-Weighted', wb: 'Tungsten', afMode: 'Manual / Focus Dot', tone: 'Standard (Mode Ia)', iso: 'ISO 800', cropPref: 'DX', expDelay: true, notes: 'Shoot wide open f/2.8, manual focus at infinity.' },
+          { id: 'C', title: '50MM DETAIL', lensId: 'nikon-50', metering: '3D Color Matrix II', wb: 'Daylight', afMode: 'AF-S Single', tone: 'Vivid / Landscape (Mode IIIa)', iso: 'ISO 100', cropPref: 'DX', expDelay: true, notes: 'Sharp f/5.6-f/8 landscape compression.' },
+          { id: 'D', title: 'C90 LUNAR', lensId: 'celestron-c90', metering: 'Spot', wb: 'Daylight', afMode: 'Manual / Focus Dot', tone: 'Standard (Mode Ia)', iso: 'ISO 100', cropPref: 'DX', expDelay: true, notes: 'Looney 11 rule starting point: 1/100s @ f/11.' }
+        ]
+      },
+      street: {
+        label: 'Street & Portraits',
+        banks: [
+          { id: 'A', title: '50MM PORTRAIT', lensId: 'nikon-50', metering: '3D Color Matrix II', wb: 'Auto', afMode: 'AF-S Single', tone: 'Portrait (Mode Ia)', iso: 'ISO 100', cropPref: 'DX', expDelay: false, notes: 'Soft skin tones, shoot f/2.0-f/2.8.' },
+          { id: 'B', title: '50MM B&W', lensId: 'nikon-50', metering: 'Center-Weighted', wb: 'Auto', afMode: 'AF-S Single', tone: 'B&W', iso: 'Auto ISO (100-800)', cropPref: 'DX', expDelay: false, notes: 'Classic grainy monochrome look.' },
+          { id: 'C', title: '14MM STREET', lensId: 'rokinon-14', metering: '3D Color Matrix II', wb: 'Auto', afMode: 'Manual / Focus Dot', tone: 'Standard (Mode Ia)', iso: 'ISO 400', cropPref: 'DX', expDelay: false, notes: 'Zone focus at 2m, f/8 for everything in focus.' },
+          { id: 'D', title: '80-200 CANDID', lensId: 'nikon-80-200', metering: 'Center-Weighted', wb: 'Auto', afMode: 'AF-C Dynamic', tone: 'Portrait (Mode Ia)', iso: 'Auto ISO (100-400)', cropPref: 'DX', expDelay: false, notes: 'Compressed candid portraits from a distance.' }
+        ]
+      }
+    };
+
+    let state = loadState();
+    let quickAddContext = { bankId: null, field: null };
+
+    function deepClone(obj) {
+      return JSON.parse(JSON.stringify(obj));
+    }
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return deepClone(DEFAULT_STATE);
+        const parsed = JSON.parse(raw);
+        // Merge gently to preserve required keys
+        return {
+          globalCrop: parsed.globalCrop === 'HSC' ? 'HSC' : 'DX',
+          lenses: Array.isArray(parsed.lenses) && parsed.lenses.length ? parsed.lenses : deepClone(DEFAULT_STATE.lenses),
+          options: { ...deepClone(DEFAULT_STATE.options), ...(parsed.options || {}) },
+          banks: Array.isArray(parsed.banks) && parsed.banks.length === 4 ? parsed.banks : deepClone(DEFAULT_STATE.banks)
+        };
+      } catch (e) {
+        return deepClone(DEFAULT_STATE);
+      }
+    }
+
+    function saveState(msg) {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        if (msg) showToast(msg);
+      } catch (e) {
+        showToast('Storage full or unavailable');
+      }
+    }
+
+    let toastTimer = null;
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      document.getElementById('toast-msg').textContent = msg;
+      el.classList.remove('hidden');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.add('hidden'), 2200);
+    }
+
+    function getCropFactor(cropMode) {
+      return cropMode === 'HSC' ? 2.0 : 1.5;
+    }
+
+    function formatFocalRange(minMm, maxMm, factor = 1) {
+      const lo = Math.round(minMm * factor);
+      const hi = Math.round((maxMm || minMm) * factor);
+      return lo === hi ? `${lo}mm` : `${lo}-${hi}mm`;
+    }
+
+    function getLensById(id) {
+      return state.lenses.find(l => l.id === id) || state.lenses[0];
+    }
+
+    function setGlobalCrop(mode) {
+      state.globalCrop = mode;
+      saveState(`Switched view to ${mode === 'HSC' ? 'High-Speed Crop (2.0×)' : 'Standard DX (1.5×)'}`);
+      renderAll();
+    }
+
+    function renderCropHeader() {
+      const isHSC = state.globalCrop === 'HSC';
+      const dxBtn = document.getElementById('crop-dx-btn');
+      const hscBtn = document.getElementById('crop-hsc-btn');
+
+      dxBtn.className = !isHSC
+        ? 'px-3 py-1.5 rounded-lg text-xs font-bold bg-d2x-yellow text-black shadow transition-all'
+        : 'px-3 py-1.5 rounded-lg text-xs font-semibold text-d2x-muted hover:text-d2x-text transition-all';
+      hscBtn.className = isHSC
+        ? 'px-3 py-1.5 rounded-lg text-xs font-bold bg-d2x-red text-white shadow transition-all'
+        : 'px-3 py-1.5 rounded-lg text-xs font-semibold text-d2x-muted hover:text-d2x-text transition-all';
+
+      document.getElementById('active-crop-title').textContent = isHSC
+        ? 'High-Speed Crop / HSC (2.0× Crop)'
+        : 'Standard DX (1.5× Crop)';
+      document.getElementById('active-crop-title').className = isHSC
+        ? 'text-base font-bold text-d2x-red mt-0.5'
+        : 'text-base font-bold text-d2x-yellow mt-0.5';
+      document.getElementById('active-crop-specs').textContent = isHSC
+        ? '6.8 MP • 3216×2136 • 8 fps'
+        : '12.4 MP • 4288×2848 • 5 fps';
+      document.getElementById('active-crop-badge').textContent = isHSC ? '2.0×' : '1.5×';
+    }
+
+    function renderPresets() {
+      const select = document.getElementById('preset-select');
+      select.innerHTML = `<option value="">Load Preset Setup...</option>` +
+        Object.entries(PRESETS).map(([key, p]) => `<option value="${key}">${p.label}</option>`).join('');
+    }
+
+    function applyPreset(key) {
+      if (!key || !PRESETS[key]) return;
+      state.banks = deepClone(PRESETS[key].banks);
+      saveState(`Loaded "${PRESETS[key].label}" preset`);
+      renderAll();
+      document.getElementById('preset-select').value = '';
+    }
+
+    function buildSelectOptions(items, currentVal, addLabel) {
+      const escaped = (v) => String(v).replace(/"/g, '&quot;');
+      let html = items.map(v =>
+        `<option value="${escaped(v)}" ${v === currentVal ? 'selected' : ''}>${v}</option>`
+      ).join('');
+      if (currentVal && !items.includes(currentVal)) {
+        html = `<option value="${escaped(currentVal)}" selected>${currentVal}</option>` + html;
+      }
+      html += `<option value="${ADD_NEW_SENTINEL}">+ Add New ${addLabel}...</option>`;
+      return html;
+    }
+
+    function renderBanks() {
+      const grid = document.getElementById('banks-grid');
+      const factor = getCropFactor(state.globalCrop);
+
+      grid.innerHTML = state.banks.map(bank => {
+        const lens = getLensById(bank.lensId);
+        const eqRange = formatFocalRange(lens.minMm, lens.maxMm, factor);
+        const actualRange = formatFocalRange(lens.minMm, lens.maxMm, 1);
+        const lenCount = (bank.title || '').length;
+        const lcdPreview = (bank.title || '').slice(0, 20).toUpperCase().padEnd(20, ' ');
+
+        const lensOptions = state.lenses.map(l =>
+          `<option value="${l.id}" ${l.id === bank.lensId ? 'selected' : ''}>${l.name} (${l.cpu ? 'CPU' : 'Non-CPU'})</option>`
+        ).join('') + `<option value="__MANAGE_LENSES__">+ Add New Lens...</option>`;
+
+        return `
+        <article class="bg-d2x-card border border-d2x-border rounded-2xl p-4 sm:p-5 flex flex-col gap-4 shadow-lg hover:border-d2x-yellow/40 transition-colors">
+          <!-- Card Header -->
+          <div class="flex items-start justify-between gap-3">
+            <div class="flex items-center gap-3 min-w-0">
+              <div class="w-11 h-11 rounded-xl bg-d2x-yellow text-black font-mono font-extrabold text-xl flex items-center justify-center shadow shrink-0">
+                ${bank.id}
+              </div>
+              <div class="min-w-0">
+                <div class="flex items-center gap-2 flex-wrap">
+                  <span class="text-xs font-bold uppercase tracking-wider text-d2x-text">Bank ${bank.id}</span>
+                  <span class="px-2 py-0.5 rounded-full text-[10px] font-mono font-semibold ${lens.cpu ? 'bg-emerald-500/15 text-emerald-300 border border-emerald-500/30' : 'bg-amber-500/15 text-amber-300 border border-amber-500/30'}">
+                    ${lens.cpu ? 'CPU' : 'Non-CPU'}
+                  </span>
+                  ${bank.expDelay ? `<span class="px-2 py-0.5 rounded-full text-[10px] font-mono font-semibold bg-d2x-red/15 text-d2x-red border border-d2x-red/30">EXP DELAY</span>` : ''}
+                </div>
+                <p class="text-xs font-mono text-d2x-yellow mt-0.5">
+                  ${actualRange} → <strong>${eqRange}</strong> <span class="text-d2x-muted">(${state.globalCrop} ${factor.toFixed(1)}×)</span>
+                </p>
+              </div>
+            </div>
+            <!-- Bank Crop Preference Pill -->
+            <button onclick="toggleBankCropPref('${bank.id}')" title="Preferred crop mode for this bank"
+              class="px-2.5 py-1 rounded-lg text-[10px] font-mono font-bold border transition-colors shrink-0 ${bank.cropPref === 'HSC' ? 'bg-d2x-red/20 text-d2x-red border-d2x-red/50' : 'bg-d2x-surface text-d2x-muted border-d2x-border hover:text-d2x-text'}">
+              PREF: ${bank.cropPref}
+            </button>
+          </div>
+
+          <!-- LCD Title Editor & Preview -->
+          <div class="space-y-1.5">
+            <div class="flex items-center justify-between text-[11px]">
+              <label for="title-${bank.id}" class="font-semibold text-d2x-muted uppercase tracking-wider">D2X LCD Bank Title</label>
+              <span class="font-mono ${lenCount >= 20 ? 'text-d2x-red font-bold' : 'text-d2x-muted'}">${lenCount}/20</span>
+            </div>
+            <input id="title-${bank.id}" type="text" maxlength="20" value="${bank.title.replace(/"/g, '&quot;')}"
+              oninput="updateBankField('${bank.id}', 'title', this.value)"
+              placeholder="Max 20 characters..."
+              class="w-full bg-d2x-bg border border-d2x-border rounded-xl px-3 py-2 text-sm font-mono uppercase text-d2x-text focus:outline-none focus:border-d2x-yellow" />
+            <div class="d2x-lcd rounded-lg px-3 py-1.5 flex items-center justify-between text-xs font-bold select-none">
+              <span class="truncate">SHOOT:${lcdPreview}</span>
+              <span class="text-[10px] opacity-75 ml-2 shrink-0">[${bank.id}]</span>
+            </div>
+          </div>
+
+          <!-- Assigned Lens -->
+          <div class="space-y-1">
+            <label class="text-[11px] font-semibold text-d2x-muted uppercase tracking-wider">Assigned Lens</label>
+            <select onchange="handleLensSelect('${bank.id}', this.value)"
+              class="w-full bg-d2x-surface border border-d2x-border rounded-xl px-3 py-2 text-xs font-medium text-d2x-text focus:outline-none focus:border-d2x-yellow cursor-pointer">
+              ${lensOptions}
+            </select>
+          </div>
+
+          <!-- Camera Settings Grid -->
+          <div class="grid grid-cols-2 gap-2.5">
+            <div class="space-y-1">
+              <label class="text-[10px] font-semibold text-d2x-muted uppercase tracking-wider">Metering</label>
+              <select onchange="handleOptionSelect('${bank.id}', 'metering', this.value)"
+                class="w-full bg-d2x-bg border border-d2x-border rounded-lg px-2.5 py-2 text-xs text-d2x-text focus:outline-none focus:border-d2x-yellow cursor-pointer">
+                ${buildSelectOptions(state.options.metering, bank.metering, 'Metering')}
+              </select>
+            </div>
+            <div class="space-y-1">
+              <label class="text-[10px] font-semibold text-d2x-muted uppercase tracking-wider">White Balance</label>
+              <select onchange="handleOptionSelect('${bank.id}', 'wb', this.value)"
+                class="w-full bg-d2x-bg border border-d2x-border rounded-lg px-2.5 py-2 text-xs text-d2x-text focus:outline-none focus:border-d2x-yellow cursor-pointer">
+                ${buildSelectOptions(state.options.wb, bank.wb, 'WB')}
+              </select>
+            </div>
+            <div class="space-y-1">
+              <label class="text-[10px] font-semibold text-d2x-muted uppercase tracking-wider">AF Mode</label>
+              <select onchange="handleOptionSelect('${bank.id}', 'afMode', this.value)"
+                class="w-full bg-d2x-bg border border-d2x-border rounded-lg px-2.5 py-2 text-xs text-d2x-text focus:outline-none focus:border-d2x-yellow cursor-pointer">
+                ${buildSelectOptions(state.options.afMode, bank.afMode, 'AF Mode')}
+              </select>
+            </div>
+            <div class="space-y-1">
+              <label class="text-[10px] font-semibold text-d2x-muted uppercase tracking-wider">ISO / Auto ISO</label>
+              <select onchange="handleOptionSelect('${bank.id}', 'iso', this.value)"
+                class="w-full bg-d2x-bg border border-d2x-border rounded-lg px-2.5 py-2 text-xs text-d2x-text focus:outline-none focus:border-d2x-yellow cursor-pointer">
+                ${buildSelectOptions(state.options.iso, bank.iso, 'ISO')}
+              </select>
+            </div>
+          </div>
+
+          <!-- Tone / Image Mode + Exp Delay -->
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 items-end">
+            <div class="sm:col-span-2 space-y-1">
+              <label class="text-[10px] font-semibold text-d2x-muted uppercase tracking-wider">Color / Tone Mode</label>
+              <select onchange="handleOptionSelect('${bank.id}', 'tone', this.value)"
+                class="w-full bg-d2x-bg border border-d2x-border rounded-lg px-2.5 py-2 text-xs text-d2x-text focus:outline-none focus:border-d2x-yellow cursor-pointer">
+                ${buildSelectOptions(state.options.tone, bank.tone, 'Tone')}
+              </select>
+            </div>
+            <label class="flex items-center justify-between gap-2 bg-d2x-surface border border-d2x-border rounded-lg px-2.5 py-2 cursor-pointer select-none">
+              <span class="text-[11px] font-semibold text-d2x-text">Mirror/Delay</span>
+              <input type="checkbox" ${bank.expDelay ? 'checked' : ''}
+                onchange="updateBankField('${bank.id}', 'expDelay', this.checked)"
+                class="w-4 h-4 accent-[#f7c600] cursor-pointer" />
+            </label>
+          </div>
+
+          <!-- Field Notes -->
+          <div class="space-y-1">
+            <label class="text-[10px] font-semibold text-d2x-muted uppercase tracking-wider">Field Notes</label>
+            <textarea rows="2" onchange="updateBankField('${bank.id}', 'notes', this.value)"
+              placeholder="Reminders for this bank..."
+              class="w-full bg-d2x-bg border border-d2x-border rounded-xl px-3 py-2 text-xs text-d2x-text focus:outline-none focus:border-d2x-yellow resize-none">${bank.notes || ''}</textarea>
+          </div>
+        </article>`;
+      }).join('');
+    }
+
+    function renderLensMatrix() {
+      const tbody = document.getElementById('lens-matrix-body');
+      tbody.innerHTML = state.lenses.map(l => `
+        <tr class="hover:bg-d2x-surface/50 transition-colors">
+          <td class="px-4 py-2.5 font-semibold text-d2x-text whitespace-nowrap">${l.name}</td>
+          <td class="px-3 py-2.5 whitespace-nowrap">
+            <span class="px-2 py-0.5 rounded-full text-[10px] font-mono ${l.cpu ? 'bg-emerald-500/15 text-emerald-300' : 'bg-amber-500/15 text-amber-300'}">
+              ${l.cpu ? 'CPU' : 'Non-CPU'}
+            </span>
+          </td>
+          <td class="px-3 py-2.5 font-mono text-d2x-muted whitespace-nowrap">${formatFocalRange(l.minMm, l.maxMm, 1)} ${l.aperture}</td>
+          <td class="px-3 py-2.5 font-mono font-semibold text-d2x-yellow whitespace-nowrap">${formatFocalRange(l.minMm, l.maxMm, 1.5)}</td>
+          <td class="px-3 py-2.5 font-mono font-semibold text-d2x-red whitespace-nowrap">${formatFocalRange(l.minMm, l.maxMm, 2.0)}</td>
+          <td class="px-4 py-2.5 text-d2x-muted">${l.note || '—'}</td>
+        </tr>
+      `).join('');
+    }
+
+    function updateBankField(bankId, field, value) {
+      const bank = state.banks.find(b => b.id === bankId);
+      if (!bank) return;
+      bank[field] = value;
+      saveState();
+      if (field === 'title') {
+        // Update LCD preview inline without losing input focus
+        const input = document.getElementById(`title-${bankId}`);
+        const card = input.closest('article');
+        const counter = card.querySelector('.font-mono.text-d2x-muted, .font-mono.text-d2x-red');
+        if (counter) {
+          counter.textContent = `${value.length}/20`;
+          counter.className = `font-mono ${value.length >= 20 ? 'text-d2x-red font-bold' : 'text-d2x-muted'}`;
+        }
+        const lcd = card.querySelector('.d2x-lcd span');
+        if (lcd) lcd.textContent = `SHOOT:${value.slice(0, 20).toUpperCase().padEnd(20, ' ')}`;
+      } else {
+        renderBanks();
+      }
+    }
+
+    function toggleBankCropPref(bankId) {
+      const bank = state.banks.find(b => b.id === bankId);
+      if (!bank) return;
+      bank.cropPref = bank.cropPref === 'HSC' ? 'DX' : 'HSC';
+      saveState(`Bank ${bankId} preferred crop: ${bank.cropPref}`);
+      renderBanks();
+    }
+
+    function handleLensSelect(bankId, value) {
+      if (value === '__MANAGE_LENSES__') {
+        openManagerModal('lenses');
+        renderBanks();
+        return;
+      }
+      updateBankField(bankId, 'lensId', value);
+    }
+
+    function handleOptionSelect(bankId, field, value) {
+      if (value === ADD_NEW_SENTINEL) {
+        quickAddContext = { bankId, field };
+        const labels = {
+          metering: 'Metering Mode',
+          wb: 'White Balance',
+          afMode: 'AF Mode',
+          tone: 'Color / Tone Mode',
+          iso: 'ISO Option'
+        };
+        document.getElementById('quick-add-label').textContent = labels[field] || 'Option';
+        document.getElementById('quick-add-input').value = '';
+        document.getElementById('quick-add-modal').classList.remove('hidden');
+        document.getElementById('quick-add-input').focus();
+        renderBanks();
+        return;
+      }
+      updateBankField(bankId, field, value);
+    }
+
+    function closeQuickAddModal() {
+      document.getElementById('quick-add-modal').classList.add('hidden');
+    }
+
+    function submitQuickAddOption(e) {
+      e.preventDefault();
+      const val = document.getElementById('quick-add-input').value.trim();
+      if (!val || !quickAddContext.field) return;
+      const list = state.options[quickAddContext.field];
+      if (!list.includes(val)) list.push(val);
+      const bank = state.banks.find(b => b.id === quickAddContext.bankId);
+      if (bank) bank[quickAddContext.field] = val;
+      saveState(`Added "${val}"`);
+      closeQuickAddModal();
+      renderAll();
+    }
+
+    /* Manager Modal Logic */
+    function openManagerModal(tab = 'lenses') {
+      document.getElementById('manager-modal').classList.remove('hidden');
+      switchManagerTab(tab);
+      renderManagerLenses();
+      renderManagerOptions();
+    }
+
+    function closeManagerModal() {
+      document.getElementById('manager-modal').classList.add('hidden');
+    }
+
+    function switchManagerTab(tab) {
+      const isLenses = tab === 'lenses';
+      document.getElementById('panel-lenses').classList.toggle('hidden', !isLenses);
+      document.getElementById('panel-options').classList.toggle('hidden', isLenses);
+      document.getElementById('tab-lenses').className = isLenses
+        ? 'px-3.5 py-2 text-xs font-bold rounded-t-lg border-b-2 border-d2x-yellow text-d2x-yellow'
+        : 'px-3.5 py-2 text-xs font-semibold rounded-t-lg border-b-2 border-transparent text-d2x-muted hover:text-d2x-text';
+      document.getElementById('tab-options').className = !isLenses
+        ? 'px-3.5 py-2 text-xs font-bold rounded-t-lg border-b-2 border-d2x-yellow text-d2x-yellow'
+        : 'px-3.5 py-2 text-xs font-semibold rounded-t-lg border-b-2 border-transparent text-d2x-muted hover:text-d2x-text';
+    }
+
+    function handleAddLens(e) {
+      e.preventDefault();
+      const name = document.getElementById('new-lens-name').value.trim();
+      const minMm = Number(document.getElementById('new-lens-min').value);
+      const maxVal = document.getElementById('new-lens-max').value;
+      const maxMm = maxVal ? Number(maxVal) : minMm;
+      const aperture = document.getElementById('new-lens-aperture').value.trim();
+      const cpu = document.getElementById('new-lens-cpu').value === 'CPU';
+      const note = document.getElementById('new-lens-note').value.trim();
+
+      if (!name || !minMm) return;
+      state.lenses.push({
+        id: 'lens-' + Date.now(),
+        name,
+        minMm,
+        maxMm: Math.max(minMm, maxMm),
+        aperture,
+        cpu,
+        note
+      });
+      e.target.reset();
+      saveState(`Added "${name}" to lens kit`);
+      renderAll();
+      renderManagerLenses();
+    }
+
+    function deleteLens(id) {
+      if (state.lenses.length <= 1) {
+        showToast('Keep at least one lens in the kit.');
+        return;
+      }
+      state.lenses = state.lenses.filter(l => l.id !== id);
+      state.banks.forEach(b => {
+        if (b.lensId === id) b.lensId = state.lenses[0].id;
+      });
+      saveState('Lens removed');
+      renderAll();
+      renderManagerLenses();
+    }
+
+    function renderManagerLenses() {
+      const container = document.getElementById('manager-lens-list');
+      container.innerHTML = state.lenses.map(l => `
+        <div class="flex items-center justify-between gap-3 bg-d2x-bg border border-d2x-border rounded-xl px-3.5 py-2.5">
+          <div class="min-w-0">
+            <div class="flex items-center gap-2">
+              <span class="text-xs font-bold text-d2x-text truncate">${l.name}</span>
+              <span class="text-[10px] font-mono px-1.5 py-0.5 rounded bg-d2x-surface text-d2x-muted">${l.cpu ? 'CPU' : 'Non-CPU'}</span>
+            </div>
+            <p class="text-[11px] font-mono text-d2x-muted mt-0.5">
+              ${formatFocalRange(l.minMm, l.maxMm, 1)} ${l.aperture} • DX: ${formatFocalRange(l.minMm, l.maxMm, 1.5)} • HSC: ${formatFocalRange(l.minMm, l.maxMm, 2.0)}
+            </p>
+          </div>
+          <button onclick="deleteLens('${l.id}')" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold text-d2x-red hover:bg-d2x-red/15 transition-colors shrink-0">
+            Remove
+          </button>
+        </div>
+      `).join('');
+    }
+
+    function renderManagerOptions() {
+      const labels = {
+        metering: 'Metering Modes',
+        wb: 'White Balance',
+        afMode: 'AF Modes',
+        iso: 'ISO / Auto ISO',
+        tone: 'Color / Tone Modes'
+      };
+      const container = document.getElementById('manager-options-container');
+      container.innerHTML = Object.entries(labels).map(([key, label]) => `
+        <div class="bg-d2x-surface border border-d2x-border rounded-xl p-3.5 space-y-2.5">
+          <h5 class="text-xs font-bold text-d2x-yellow">${label}</h5>
+          <div class="flex flex-wrap gap-1.5">
+            ${state.options[key].map(opt => `
+              <span class="inline-flex items-center gap-1.5 bg-d2x-bg border border-d2x-border rounded-lg px-2 py-1 text-[11px] text-d2x-text">
+                ${opt}
+                ${state.options[key].length > 1 ? `<button onclick="removeOption('${key}', '${opt.replace(/'/g, "\\'")}')" class="text-d2x-muted hover:text-d2x-red font-bold">×</button>` : ''}
+              </span>
+            `).join('')}
+          </div>
+          <div class="flex gap-1.5">
+            <input id="opt-input-${key}" type="text" placeholder="Add new..."
+              class="flex-1 bg-d2x-bg border border-d2x-border rounded-lg px-2.5 py-1.5 text-xs text-d2x-text focus:outline-none focus:border-d2x-yellow" />
+            <button onclick="addOptionFromManager('${key}')" class="px-3 py-1.5 rounded-lg bg-d2x-yellow text-black font-bold text-xs">+</button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function addOptionFromManager(key) {
+      const input = document.getElementById(`opt-input-${key}`);
+      const val = input.value.trim();
+      if (!val) return;
+      if (!state.options[key].includes(val)) {
+        state.options[key].push(val);
+        saveState(`Added "${val}"`);
+      }
+      input.value = '';
+      renderManagerOptions();
+      renderBanks();
+    }
+
+    function removeOption(key, val) {
+      state.options[key] = state.options[key].filter(o => o !== val);
+      saveState(`Removed "${val}"`);
+      renderManagerOptions();
+      renderBanks();
+    }
+
+    /* Export / Import / Reset */
+    function exportJSON() {
+      const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `nikon-d2x-banks-${new Date().toISOString().slice(0, 10)}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast('Exported JSON backup');
+    }
+
+    function importJSON(event) {
+      const file = event.target.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        try {
+          const parsed = JSON.parse(e.target.result);
+          if (Array.isArray(parsed.banks) && parsed.banks.length === 4 && Array.isArray(parsed.lenses)) {
+            state = parsed;
+            saveState('Imported bank configuration');
+            renderAll();
+          } else {
+            showToast('Invalid JSON format');
+          }
+        } catch (err) {
+          showToast('Could not parse JSON file');
+        }
+      };
+      reader.readAsText(file);
+      event.target.value = '';
+    }
+
+    function openResetConfirm() {
+      document.getElementById('reset-modal').classList.remove('hidden');
+    }
+
+    function closeResetConfirm() {
+      document.getElementById('reset-modal').classList.add('hidden');
+    }
+
+    function performReset() {
+      state = deepClone(DEFAULT_STATE);
+      saveState('Restored default D2X bank configuration');
+      closeResetConfirm();
+      renderAll();
+    }
+
+    /* Print Field Cheat Sheet */
+    function renderPrintSheet() {
+      const factor = getCropFactor(state.globalCrop);
+      document.getElementById('print-crop-label').textContent = state.globalCrop === 'HSC'
+        ? 'HSC 2.0× (6.8MP, 8 fps)'
+        : 'DX 1.5× (12.4MP, 5 fps)';
+      document.getElementById('print-date').textContent = new Date().toLocaleDateString();
+
+      document.getElementById('print-banks-grid').innerHTML = state.banks.map(bank => {
+        const lens = getLensById(bank.lensId);
+        const actual = formatFocalRange(lens.minMm, lens.maxMm, 1);
+        const eq = formatFocalRange(lens.minMm, lens.maxMm, factor);
+        return `
+          <div class="print-card">
+            <div class="flex items-center justify-between mb-2">
+              <div class="flex items-center gap-2">
+                <span class="print-badge px-2 py-0.5 rounded font-mono font-bold text-sm">BANK ${bank.id}</span>
+                <span class="print-lcd px-2 py-0.5 rounded text-xs font-bold uppercase">${(bank.title || '').slice(0, 20)}</span>
+              </div>
+              <span class="text-[8pt] font-mono font-bold">${lens.cpu ? 'CPU' : 'NON-CPU'} • PREF ${bank.cropPref}</span>
+            </div>
+            <div class="text-[9pt] space-y-1">
+              <div class="print-row pb-1 flex justify-between">
+                <span class="font-bold">Lens:</span>
+                <span class="font-mono text-right">${lens.name} (${actual} → ${eq})</span>
+              </div>
+              <div class="print-row pb-1 flex justify-between">
+                <span class="font-bold">Metering / WB:</span>
+                <span>${bank.metering} • ${bank.wb}</span>
+              </div>
+              <div class="print-row pb-1 flex justify-between">
+                <span class="font-bold">AF / ISO:</span>
+                <span>${bank.afMode} • ${bank.iso}</span>
+              </div>
+              <div class="print-row pb-1 flex justify-between">
+                <span class="font-bold">Tone / Exp Delay:</span>
+                <span>${bank.tone} • ${bank.expDelay ? 'ON' : 'OFF'}</span>
+              </div>
+              <div class="pt-1 text-[8pt] text-gray-800">
+                <span class="font-bold">Notes:</span> ${bank.notes || '—'}
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function printCheatSheet() {
+      renderPrintSheet();
+      window.print();
+    }
+
+    function renderAll() {
+      renderCropHeader();
+      renderBanks();
+      renderLensMatrix();
+    }
+
+    // Initialize App
+    renderPresets();
+    renderAll();
+  </script>
+</body>
+</html>
