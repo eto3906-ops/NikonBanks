@@ -1,4 +1,4 @@
-const CACHE_NAME = 'versa-vpray-afc';
+const CACHE_NAME = 'nikon-d2x-banker';
 const CACHE_NAME = `${CACHE_PREFIX}v1.0.0`;
 // Core local files to pre-cache immediately upon install
 const PRECACHE_ASSETS = [
