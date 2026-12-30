@@ -1,7 +1,7 @@
 {
-  "name": "Versa-Spray IPS AFC Setup Guide",
-  "short_name": "Versa-Spray AFC",
-  "description": "AFC calculator for poweder coating with demo unit",
+  "name": "Nikon D2X Bank Configurator",
+  "short_name": "Nikon D2X",
+  "description": "Bank configurator",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
