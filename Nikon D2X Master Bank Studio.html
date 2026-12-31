@@ -1,0 +1,1609 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#141619" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <title>Nikon D2X Master Bank Studio</title>
+  <style>
+    :root {
+      --bg: #141619;
+      --card: #1c1f24;
+      --surface: #252930;
+      --border: #333942;
+      --text: #f1f3f5;
+      --muted: #9aa3b2;
+      --yellow: #f7d117;
+      --yellow-hover: #e0bd0f;
+      --red: #e04638;
+      --green: #38b87c;
+      --lcd-bg: #9aa88c;
+      --lcd-ink: #1a2216;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Helvetica, Arial, sans-serif;
+      line-height: 1.45;
+      min-height: 100vh;
+    }
+    .mono {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+    }
+
+    /* Layout & Header */
+    .app-header {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      background: rgba(20, 22, 25, 0.96);
+      border-bottom: 1px solid var(--border);
+      padding: 12px 16px;
+    }
+    .header-inner {
+      max-width: 1280px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .brand-badge {
+      width: 42px;
+      height: 42px;
+      border-radius: 10px;
+      background: var(--yellow);
+      color: #000;
+      font-weight: 900;
+      font-size: 15px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      letter-spacing: -0.04em;
+      flex-shrink: 0;
+    }
+    .brand h1 { font-size: 17px; font-weight: 800; letter-spacing: -0.01em; }
+    .brand p { font-size: 11px; color: var(--muted); }
+
+    .header-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    /* Buttons & Inputs */
+    button, select, input, textarea {
+      font-family: inherit;
+      font-size: 12px;
+      color: var(--text);
+    }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 8px 12px;
+      border-radius: 9px;
+      border: 1px solid var(--border);
+      background: var(--card);
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.15s, border-color 0.15s;
+    }
+    .btn:hover { background: var(--surface); border-color: #4a5260; }
+    .btn-primary {
+      background: var(--yellow);
+      color: #000;
+      border-color: var(--yellow);
+      font-weight: 800;
+    }
+    .btn-primary:hover { background: var(--yellow-hover); border-color: var(--yellow-hover); }
+    .btn-danger {
+      color: var(--red);
+      border-color: rgba(224, 70, 56, 0.45);
+    }
+    .btn-danger:hover { background: rgba(224, 70, 56, 0.15); }
+    .btn-sm { padding: 5px 9px; font-size: 11px; border-radius: 7px; }
+
+    .control, select.control, input.control, textarea.control {
+      width: 100%;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 7px 9px;
+      font-size: 12px;
+      outline: none;
+    }
+    .control:focus { border-color: var(--yellow); }
+    textarea.control { resize: vertical; min-height: 54px; }
+
+    /* Main Container */
+    .container {
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 16px;
+    }
+
+    /* Info Strip */
+    .info-strip {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+    @media (min-width: 900px) {
+      .info-strip { grid-template-columns: 1fr 2fr; }
+    }
+    .panel {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px;
+    }
+    .panel-warn { border-color: rgba(224, 70, 56, 0.45); }
+
+    /* Crop Toggle */
+    .crop-toggle {
+      display: inline-flex;
+      background: var(--surface);
+      padding: 3px;
+      border-radius: 9px;
+      border: 1px solid var(--border);
+    }
+    .crop-toggle button {
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      padding: 5px 10px;
+      border-radius: 6px;
+      font-weight: 700;
+      font-size: 11px;
+      cursor: pointer;
+    }
+    .crop-toggle button.active-dx { background: var(--yellow); color: #000; }
+    .crop-toggle button.active-hsc { background: var(--red); color: #fff; }
+
+    /* Tabs */
+    .tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 16px;
+      padding-bottom: 8px;
+    }
+    .tab-btn {
+      padding: 8px 14px;
+      border-radius: 9px;
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--muted);
+      font-weight: 700;
+      font-size: 12px;
+      cursor: pointer;
+    }
+    .tab-btn:hover { color: var(--text); background: var(--surface); }
+    .tab-btn.active {
+      background: var(--yellow);
+      color: #000;
+      border-color: var(--yellow);
+    }
+
+    /* Bank Grid */
+    .bank-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 14px;
+    }
+    @media (min-width: 860px) {
+      .bank-grid { grid-template-columns: 1fr 1fr; }
+    }
+    .bank-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 15px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .bank-card-header {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .bank-id-badge {
+      width: 40px;
+      height: 40px;
+      border-radius: 10px;
+      background: var(--yellow);
+      color: #000;
+      font-weight: 900;
+      font-size: 20px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .pill {
+      display: inline-block;
+      font-size: 10px;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--muted);
+    }
+    .pill-cpu { background: rgba(56, 184, 124, 0.14); color: #6ee7b7; border-color: rgba(56, 184, 124, 0.35); }
+    .pill-noncpu { background: rgba(247, 209, 23, 0.14); color: var(--yellow); border-color: rgba(247, 209, 23, 0.35); }
+    .pill-red { background: rgba(224, 70, 56, 0.15); color: #ff8b80; border-color: rgba(224, 70, 56, 0.4); }
+
+    /* Monochrome Top LCD Preview */
+    .lcd-preview {
+      background: linear-gradient(180deg, #a8b79b 0%, #93a384 100%);
+      color: var(--lcd-ink);
+      border-radius: 8px;
+      padding: 6px 10px;
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      box-shadow: inset 0 2px 5px rgba(0,0,0,0.3);
+      overflow: hidden;
+    }
+
+    .field-group {
+      background: rgba(37, 41, 48, 0.55);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .field-group-title {
+      font-size: 10px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--yellow);
+    }
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+    .grid-3 {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 8px;
+    }
+    @media (min-width: 520px) {
+      .grid-3 { grid-template-columns: repeat(3, 1fr); }
+    }
+    .field label {
+      display: block;
+      font-size: 10px;
+      font-weight: 700;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      margin-bottom: 3px;
+    }
+
+    /* Tables */
+    .table-wrap {
+      overflow-x: auto;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      background: var(--card);
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 12px;
+      text-align: left;
+    }
+    th {
+      background: var(--surface);
+      color: var(--muted);
+      font-size: 10px;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      padding: 9px 12px;
+      border-bottom: 1px solid var(--border);
+    }
+    td {
+      padding: 9px 12px;
+      border-bottom: 1px solid var(--border);
+      vertical-align: top;
+    }
+    tr:last-child td { border-bottom: none; }
+
+    /* Modals */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 50;
+      background: rgba(0, 0, 0, 0.78);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+    .modal {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      width: 100%;
+      max-width: 720px;
+      max-height: 88vh;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      box-shadow: 0 24px 60px rgba(0,0,0,0.6);
+    }
+    .modal-sm { max-width: 420px; }
+    .modal-header {
+      padding: 14px 16px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .modal-body {
+      padding: 16px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .modal-footer {
+      padding: 12px 16px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      justify-content: flex-end;
+      gap: 8px;
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      bottom: 18px;
+      right: 18px;
+      z-index: 60;
+      background: var(--card);
+      border: 1px solid var(--yellow);
+      color: var(--text);
+      padding: 10px 14px;
+      border-radius: 10px;
+      font-size: 12px;
+      font-weight: 600;
+      box-shadow: 0 12px 30px rgba(0,0,0,0.5);
+    }
+
+    .hidden { display: none !important; }
+
+    /* Option chip */
+    .chip-list { display: flex; flex-wrap: wrap; gap: 6px; }
+    .chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      padding: 4px 8px;
+      font-size: 11px;
+    }
+    .chip button {
+      background: none;
+      border: none;
+      color: var(--muted);
+      cursor: pointer;
+      font-weight: 800;
+      font-size: 13px;
+      line-height: 1;
+    }
+    .chip button:hover { color: var(--red); }
+
+    /* Print Cheat Sheet (2 Pages) */
+    .print-only { display: none; }
+    @media print {
+      @page { size: landscape; margin: 0.35in; }
+      body { background: #ffffff !important; color: #111111 !important; font-size: 9pt !important; }
+      .no-print { display: none !important; }
+      .print-only { display: block !important; }
+      .print-page-break { page-break-before: always; break-before: page; }
+      .print-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-end;
+        border-bottom: 2px solid #000;
+        padding-bottom: 5px;
+        margin-bottom: 10px;
+      }
+      .print-header h1 { font-size: 14pt; font-weight: 900; color: #000; }
+      .print-header p { font-size: 8pt; color: #333; }
+      .print-grid-2 {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 10px;
+        margin-bottom: 10px;
+      }
+      .print-card {
+        border: 1.5px solid #222;
+        border-radius: 6px;
+        padding: 8px 10px;
+        break-inside: avoid;
+      }
+      .print-card-title {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        border-bottom: 1px solid #999;
+        padding-bottom: 4px;
+        margin-bottom: 5px;
+        font-weight: 800;
+      }
+      .print-badge {
+        background: #000;
+        color: #fff;
+        padding: 1px 6px;
+        border-radius: 3px;
+        font-size: 8.5pt;
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+      }
+      .print-row {
+        font-size: 8pt;
+        padding: 2px 0;
+        border-bottom: 1px dotted #ccc;
+      }
+      .print-row:last-child { border-bottom: none; }
+      .print-table {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 8pt;
+        margin-top: 6px;
+      }
+      .print-table th, .print-table td {
+        border: 1px solid #444;
+        padding: 4px 6px;
+        text-align: left;
+      }
+      .print-table th {
+        background: #eee !important;
+        color: #000 !important;
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Header -->
+  <header class="app-header no-print">
+    <div class="header-inner">
+      <div class="brand">
+        <div class="brand-badge mono">D2X</div>
+        <div>
+          <h1>Nikon D2X Master Bank Studio</h1>
+          <p>Shooting Banks (A–D) • Custom Settings (a–f) • Non-CPU Registry • Offline PWA</p>
+        </div>
+      </div>
+
+      <div class="header-actions">
+        <div class="crop-toggle" role="group" aria-label="Crop Mode">
+          <button id="crop-dx-btn" type="button">DX 1.5×</button>
+          <button id="crop-hsc-btn" type="button">HSC 2.0×</button>
+        </div>
+        <button id="open-library-btn" type="button" class="btn">
+          Library: <span id="active-set-label" style="color:var(--yellow);">My Current D2X Setup</span>
+        </button>
+        <button id="open-save-set-btn" type="button" class="btn">+ Save Set</button>
+        <button id="print-btn" type="button" class="btn btn-primary">Print Cheat Sheet</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Workspace -->
+  <main class="container no-print">
+    <!-- Status & Non-CPU Reminder -->
+    <section class="info-strip">
+      <div class="panel" style="display:flex;align-items:center;justify-content:space-between;gap:10px;">
+        <div>
+          <div style="font-size:10px;text-transform:uppercase;color:var(--muted);font-weight:700;">Active Crop View</div>
+          <div id="active-crop-title" style="font-size:14px;font-weight:800;color:var(--yellow);">Standard DX (1.5× Crop)</div>
+          <div id="active-crop-specs" class="mono" style="font-size:11px;color:var(--muted);">12.4 MP • 4288×2848 • 5 fps</div>
+        </div>
+        <div id="active-crop-badge" class="mono" style="font-size:15px;font-weight:900;background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:10px 12px;">1.5×</div>
+      </div>
+
+      <div class="panel panel-warn">
+        <div style="font-size:12px;font-weight:800;margin-bottom:3px;">
+          D2X Rule: <span style="color:var(--yellow);">Non-CPU Lens Data is GLOBAL</span> (not saved per bank)
+        </div>
+        <div style="font-size:11.5px;color:var(--muted);">
+          Set <span class="mono" style="color:var(--text);">f4 FUNC button</span> to <strong>FV Lock / Lens Data</strong>. Hold FUNC and spin the rear dial for focal length &amp; front dial for max aperture when swapping manual lenses. The <strong>Rokinon 14mm f/2.8</strong> is AE-chipped (just lock its ring at <strong>f/22</strong>).
+        </div>
+      </div>
+    </section>
+
+    <!-- Main Tabs -->
+    <nav class="tabs" role="tablist">
+      <button type="button" class="tab-btn active" data-tab="shooting">Shooting Menu Banks (A–D)</button>
+      <button type="button" class="tab-btn" data-tab="custom">Custom Settings Banks (a–f)</button>
+      <button type="button" class="tab-btn" data-tab="pairings">Pairings &amp; Non-CPU Registry</button>
+      <button type="button" class="tab-btn" data-tab="options">Dropdown Option Manager</button>
+    </nav>
+
+    <!-- Tab Panels -->
+    <section id="tab-shooting"></section>
+    <section id="tab-custom" class="hidden"></section>
+    <section id="tab-pairings" class="hidden"></section>
+    <section id="tab-options" class="hidden"></section>
+
+    <!-- Footer -->
+    <footer style="margin-top:20px;padding-top:12px;border-top:1px solid var(--border);display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;font-size:11px;color:var(--muted);">
+      <div>Auto-saved locally in browser <span class="mono">localStorage</span>.</div>
+      <div style="display:flex;flex-wrap:wrap;gap:8px;">
+        <button id="export-json-btn" type="button" class="btn btn-sm">Export JSON</button>
+        <label class="btn btn-sm" style="cursor:pointer;">
+          Import JSON
+          <input id="import-json-input" type="file" accept="application/json" style="display:none;" />
+        </label>
+        <button id="reset-defaults-btn" type="button" class="btn btn-sm btn-danger">Reset Defaults</button>
+      </div>
+    </footer>
+  </main>
+
+  <!-- Printable 2-Page Cheat Sheet -->
+  <section id="print-sheet" class="print-only">
+    <!-- Page 1 -->
+    <div>
+      <div class="print-header">
+        <div>
+          <h1>NIKON D2X MASTER BANK STUDIO — SHOOTING BANKS &amp; NON-CPU REGISTRY</h1>
+          <p>Page 1 of 2 • Active Set: <strong id="print-set-name-1"></strong> • Global Shortcut: f4 FUNC + Rear/Front Dials</p>
+        </div>
+        <div class="mono" style="font-size:8pt;" id="print-date-1"></div>
+      </div>
+      <div id="print-shooting-grid" class="print-grid-2"></div>
+      <h2 style="font-size:10pt;font-weight:800;margin-top:8px;">Global Non-CPU Lens Registry (Rokinon 14mm f/2.8 is AE-chipped — no Non-CPU entry needed)</h2>
+      <table class="print-table">
+        <thead>
+          <tr>
+            <th>Lens</th>
+            <th>Focal Length</th>
+            <th>Max Aperture</th>
+            <th>DX 1.5× / HSC 2.0×</th>
+            <th>Field Note</th>
+          </tr>
+        </thead>
+        <tbody id="print-noncpu-body"></tbody>
+      </table>
+    </div>
+
+    <!-- Page 2 -->
+    <div class="print-page-break">
+      <div class="print-header">
+        <div>
+          <h1>NIKON D2X MASTER BANK STUDIO — CUSTOM SETTINGS BANKS (a–f)</h1>
+          <p>Page 2 of 2 • Active Set: <strong id="print-set-name-2"></strong> • Groups: a (AF), b (Metering), c (Timers), d (Shoot), e (Flash), f (Controls)</p>
+        </div>
+        <div class="mono" style="font-size:8pt;" id="print-date-2"></div>
+      </div>
+      <div id="print-custom-grid" class="print-grid-2"></div>
+    </div>
+  </section>
+
+  <!-- Library Modal -->
+  <div id="library-modal" class="modal-backdrop hidden no-print">
+    <div class="modal">
+      <div class="modal-header">
+        <div>
+          <h3 style="font-size:14px;font-weight:800;">Bank Sets Library</h3>
+          <p style="font-size:11px;color:var(--muted);">Load a preset, duplicate, save current setup, or delete custom sets.</p>
+        </div>
+        <button id="close-library-btn" type="button" class="btn btn-sm">Close</button>
+      </div>
+      <div class="modal-body" id="library-list"></div>
+      <div class="modal-footer">
+        <button id="library-save-new-btn" type="button" class="btn btn-primary">+ Save Current as New Set</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Save New Set Modal -->
+  <div id="save-set-modal" class="modal-backdrop hidden no-print">
+    <form id="save-set-form" class="modal modal-sm">
+      <div class="modal-header">
+        <h3 style="font-size:14px;font-weight:800;">Save Current as New Bank Set</h3>
+        <button id="close-save-set-btn" type="button" class="btn btn-sm">Close</button>
+      </div>
+      <div class="modal-body">
+        <div class="field">
+          <label for="new-set-name">Set Name</label>
+          <input id="new-set-name" class="control" type="text" required placeholder="e.g., Golden Hour Event Kit" />
+        </div>
+        <div class="field">
+          <label for="new-set-desc">Description</label>
+          <textarea id="new-set-desc" class="control" placeholder="Notes about lenses, lighting, or shooting scenario..."></textarea>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button id="cancel-save-set-btn" type="button" class="btn">Cancel</button>
+        <button type="submit" class="btn btn-primary">Save to Library</button>
+      </div>
+    </form>
+  </div>
+
+  <!-- Reset Confirm Modal -->
+  <div id="reset-modal" class="modal-backdrop hidden no-print">
+    <div class="modal modal-sm">
+      <div class="modal-header">
+        <h3 style="font-size:14px;font-weight:800;">Reset to Defaults?</h3>
+      </div>
+      <div class="modal-body">
+        <p style="font-size:12px;color:var(--muted);">
+          This restores your default <strong>My Current D2X Setup (A-D Locked)</strong> bank configuration, built-in presets, Non-CPU registry, and default dropdown options.
+        </p>
+      </div>
+      <div class="modal-footer">
+        <button id="cancel-reset-btn" type="button" class="btn">Cancel</button>
+        <button id="confirm-reset-btn" type="button" class="btn btn-danger">Yes, Reset Defaults</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div id="toast" class="toast hidden no-print"></div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      var STORAGE_KEY = 'nikon_d2x_master_bank_studio_v2';
+
+      function deepClone(obj) {
+        return JSON.parse(JSON.stringify(obj));
+      }
+
+      function esc(str) {
+        return String(str === undefined || str === null ? '' : str)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;');
+      }
+
+      var BASE_LENSES = [
+        { id: 'rokinon-14', name: 'Rokinon 14mm f/2.8 AE-Chipped', minMm: 14, maxMm: 14, aperture: 'f/2.8', cpu: true, note: 'AE-chipped: no Non-CPU entry needed. Lock aperture ring at f/22.' },
+        { id: 'nikon-50', name: 'Nikon 50mm f/1.8', minMm: 50, maxMm: 50, aperture: 'f/1.8', cpu: true, note: 'Classic 75mm equiv. portrait & low-light prime.' },
+        { id: 'nikon-80-200', name: 'Nikon 80-200mm VR', minMm: 80, maxMm: 200, aperture: 'f/2.8-5.6', cpu: true, note: 'Full CPU metering & AF-C tracking telephoto.' },
+        { id: 'nippon-50-300', name: 'Nippon 50-300mm f/4.5', minMm: 50, maxMm: 300, aperture: 'f/4.5', cpu: false, note: 'Non-CPU manual zoom. Enter focal length via FUNC + rear dial.' },
+        { id: 'nippon-tc16a', name: 'Nippon 50-300mm + TC-16A (1.6x)', minMm: 80, maxMm: 480, aperture: 'f/7.1', cpu: false, note: 'Non-CPU ~500mm f/7.1. Pre-focus near infinity; D2X AF drives TC-16A.' },
+        { id: 'celestron-c90', name: 'Celestron C90 1000mm f/11', minMm: 1000, maxMm: 1000, aperture: 'f/11', cpu: false, note: 'Non-CPU reflex lens. Use Center-Weighted or Spot metering.' }
+      ];
+
+      var BASE_OPTIONS = {
+        metering: ['3D Color Matrix II', 'Center-Weighted', 'Spot'],
+        iso: ['ISO 100', 'ISO 200', 'ISO 400', 'ISO 800'],
+        autoIsoCap: ['Off', 'Auto ISO (Cap 400)', 'Auto ISO (Cap 800)', 'Auto ISO (Cap 1600)'],
+        wb: ['Auto', 'Daylight', 'Cloudy', 'Shade', 'Flash', 'Tungsten', 'Fluorescent', 'Preset Custom'],
+        colorMode: ['Mode Ia (sRGB)', 'Mode II (Adobe RGB)', 'Mode IIIa (sRGB Vivid)'],
+        sharpening: ['None', 'Low', 'Medium Low', 'Normal', 'Medium High', 'High'],
+        toneComp: ['Normal', 'Less Contrast', 'More Contrast', 'Custom Curve'],
+        highIsoNr: ['Off', 'Low', 'Normal', 'High'],
+        quality: ['NEF (RAW)', 'NEF (Compressed)', 'NEF + JPEG Normal', 'JPEG Fine'],
+        a1: ['Release', 'Focus + Release', 'Focus'],
+        a2: ['Focus', 'Release'],
+        a4: ['Off', 'Short', 'Normal', 'Long'],
+        b1: ['1/3 EV', '1/2 EV', '1 EV'],
+        b4: ['8mm', '10mm', '13mm', 'Avg'],
+        c2: ['6 sec', '8 sec', '10 sec', '16 sec', '30 sec'],
+        d1: ['Off', 'On (Low)', 'On (High)'],
+        d2: ['Off', 'On'],
+        d4: ['Off', 'On (Exp. Delay ~0.4s)'],
+        d5: ['On', 'Off', 'Reset'],
+        d7: ['Off', 'On'],
+        e1: ['1/250s (Auto FP)', '1/250s', '1/200s', '1/125s', '1/60s'],
+        e2: ['1/60s', '1/30s', '1/15s', '1/8s', '1/4s', '1/2s', '1s'],
+        e3: ['TTL', 'Manual', 'Commander Mode', 'AA Aperture'],
+        e4: ['On', 'Off'],
+        f4: ['FV Lock / Lens Data', 'Spot Metering', 'AE/AF Lock', 'Flash Off']
+      };
+
+      var MY_LOCKED_SHOOTING = [
+        {
+          id: 'A', title: 'SCENERY / LANDSCAPE', lensId: 'rokinon-14',
+          metering: '3D Color Matrix II', iso: 'ISO 100', autoIsoCap: 'Off',
+          wb: 'Daylight', colorMode: 'Mode IIIa (sRGB Vivid)', sharpening: 'Normal',
+          toneComp: 'Normal', highIsoNr: 'Off', quality: 'NEF (RAW)',
+          notes: 'Rokinon 14mm f/2.8 AE (locked at f/22) + Nikon 50mm f/1.8.'
+        },
+        {
+          id: 'B', title: 'SPORT / ACTION', lensId: 'nikon-80-200',
+          metering: 'Center-Weighted', iso: 'ISO 400', autoIsoCap: 'Auto ISO (Cap 800)',
+          wb: 'Auto', colorMode: 'Mode Ia (sRGB)', sharpening: 'Normal',
+          toneComp: 'Normal', highIsoNr: 'Normal', quality: 'NEF (Compressed)',
+          notes: 'CH continuous, HSC 2.0x ready. 80-200mm VR, 50-300+TC-16A, C90 1000mm (use Spot/CW).'
+        },
+        {
+          id: 'C', title: 'FLASH / NIGHT', lensId: 'nikon-50',
+          metering: '3D Color Matrix II', iso: 'ISO 400', autoIsoCap: 'Off',
+          wb: 'Flash', colorMode: 'Mode Ia (sRGB)', sharpening: 'Normal',
+          toneComp: 'Normal', highIsoNr: 'Normal', quality: 'NEF (RAW)',
+          notes: '50mm f/1.8, Rokinon 14mm AE, 80-200mm. Slow-Sync / Rear-Curtain ready.'
+        },
+        {
+          id: 'D', title: 'PORTRAIT', lensId: 'nikon-50',
+          metering: '3D Color Matrix II', iso: 'ISO 100', autoIsoCap: 'Off',
+          wb: 'Auto', colorMode: 'Mode Ia (sRGB)', sharpening: 'Medium Low',
+          toneComp: 'Normal', highIsoNr: 'Off', quality: 'NEF (RAW)',
+          notes: '50mm f/1.8 (75mm eq.) & 80-200mm VR (120-300mm eq.). Natural skin tones.'
+        }
+      ];
+
+      var MY_LOCKED_CUSTOM = [
+        {
+          id: 'A', title: 'SCENERY / LANDSCAPE',
+          a1: 'Focus', a2: 'Focus', a4: 'Normal',
+          b1: '1/3 EV', b4: '10mm',
+          c2: '16 sec',
+          d1: 'Off', d2: 'On', d4: 'On (Exp. Delay ~0.4s)', d5: 'On', d7: 'Off',
+          e1: '1/250s', e2: '1/60s', e3: 'TTL', e4: 'Off',
+          f4: 'FV Lock / Lens Data',
+          notes: 'Tripod-ready: Exposure Delay ON, AF-S Focus Priority, Grid ON.'
+        },
+        {
+          id: 'B', title: 'SPORT / ACTION',
+          a1: 'Release', a2: 'Focus', a4: 'Short',
+          b1: '1/3 EV', b4: '8mm',
+          c2: '8 sec',
+          d1: 'Off', d2: 'On', d4: 'Off', d5: 'On', d7: 'Off',
+          e1: '1/250s (Auto FP)', e2: '1/60s', e3: 'TTL', e4: 'Off',
+          f4: 'FV Lock / Lens Data',
+          notes: 'AF-C Release priority & Short Lock-On for fast subjects.'
+        },
+        {
+          id: 'C', title: 'FLASH / NIGHT',
+          a1: 'Release', a2: 'Focus', a4: 'Normal',
+          b1: '1/3 EV', b4: '8mm',
+          c2: '10 sec',
+          d1: 'Off', d2: 'On', d4: 'Off', d5: 'On', d7: 'On',
+          e1: '1/250s (Auto FP)', e2: '1/60s', e3: 'TTL', e4: 'On',
+          f4: 'FV Lock / Lens Data',
+          notes: 'e1 1/250s Auto FP, e2 1/60s (drop to 1/15s for night drag), LCD Illum ON.'
+        },
+        {
+          id: 'D', title: 'PORTRAIT',
+          a1: 'Focus + Release', a2: 'Focus', a4: 'Normal',
+          b1: '1/3 EV', b4: '8mm',
+          c2: '6 sec',
+          d1: 'Off', d2: 'On', d4: 'Off', d5: 'On', d7: 'Off',
+          e1: '1/250s (Auto FP)', e2: '1/60s', e3: 'TTL', e4: 'On',
+          f4: 'FV Lock / Lens Data',
+          notes: 'AF-S Focus priority with Single-Area AF for crisp eye lock.'
+        }
+      ];
+
+      function makePreset(id, name, desc, sOverrides, cOverrides) {
+        var s = deepClone(MY_LOCKED_SHOOTING);
+        var c = deepClone(MY_LOCKED_CUSTOM);
+        for (var i = 0; i < 4; i++) {
+          if (sOverrides && sOverrides[i]) Object.assign(s[i], sOverrides[i]);
+          if (cOverrides && cOverrides[i]) Object.assign(c[i], cOverrides[i]);
+        }
+        return { id: id, name: name, description: desc, builtIn: true, shootingBanks: s, customBanks: c };
+      }
+
+      var BUILTIN_LIBRARY = [
+        {
+          id: 'set-my-d2x-locked',
+          name: 'My Current D2X Setup (A-D Locked)',
+          description: '1-to-1 locked: A/A Scenery/Landscape, B/B Sport/Action, C/C Flash/Night, D/D Portrait.',
+          builtIn: true,
+          shootingBanks: deepClone(MY_LOCKED_SHOOTING),
+          customBanks: deepClone(MY_LOCKED_CUSTOM)
+        },
+        makePreset(
+          'set-balanced',
+          'Balanced All-Around Kit',
+          'A: 50mm CPU walkaround, B: Rokinon 14mm AE, C: 50-300+TC-16A, D: C90 1000mm.',
+          [
+            { title: 'FAST AF / GEN', lensId: 'nikon-50', iso: 'ISO 100', autoIsoCap: 'Auto ISO (Cap 400)', colorMode: 'Mode Ia (sRGB)', notes: '50mm f/1.8 & 80-200mm VR.' },
+            { title: 'WIDE 14MM AE', lensId: 'rokinon-14', iso: 'ISO 100', colorMode: 'Mode IIIa (sRGB Vivid)', notes: 'Lock ring at f/22.' },
+            { title: '50-300+TC16A', lensId: 'nippon-tc16a', iso: 'ISO 400', metering: 'Center-Weighted', notes: 'Non-CPU ~500mm f/7.1.' },
+            { title: 'C90 1000MM', lensId: 'celestron-c90', iso: 'ISO 200', metering: 'Spot', notes: 'Non-CPU 1000mm f/11.' }
+          ],
+          [
+            { title: 'GEN FAST AF-C', d4: 'Off' },
+            { title: 'WIDE LANDSCAPE', d4: 'On (Exp. Delay ~0.4s)' },
+            { title: 'VINTAGE TELE TC16', a1: 'Release', d4: 'Off' },
+            { title: '1000MM TRIPOD', d4: 'On (Exp. Delay ~0.4s)' }
+          ]
+        ),
+        makePreset(
+          'set-portrait',
+          'Portrait & Event Setup',
+          'Mode Ia skin tones, lower sharpening, rear-curtain fill flash ready.',
+          [
+            { title: 'PORTRAIT 50MM', lensId: 'nikon-50', sharpening: 'Medium Low', toneComp: 'Less Contrast', colorMode: 'Mode Ia (sRGB)' },
+            { title: 'EVENT 80-200 VR', lensId: 'nikon-80-200', autoIsoCap: 'Auto ISO (Cap 800)', quality: 'NEF + JPEG Normal' },
+            { title: 'GROUP 14MM AE', lensId: 'rokinon-14', wb: 'Flash', iso: 'ISO 200' },
+            { title: 'CANDID 50-300', lensId: 'nippon-50-300', wb: 'Cloudy', iso: 'ISO 400', sharpening: 'Medium Low' }
+          ],
+          [
+            { title: 'PORTRAIT AF-S', e1: '1/250s (Auto FP)', e4: 'On' },
+            { title: 'EVENT AF-C', a1: 'Release', e1: '1/250s (Auto FP)', e4: 'On' },
+            { title: 'EVENT SLOW SYNC', e2: '1/30s', e4: 'On' },
+            { title: 'CANDID QUIET', d1: 'Off', d4: 'Off' }
+          ]
+        ),
+        makePreset(
+          'set-landscape',
+          'Landscape & Night Sky',
+          'Base ISO 100, Color Mode II/IIIa, Exposure Delay ON, Rokinon 14mm hyperfocal.',
+          [
+            { title: '14MM LANDSCAPE', lensId: 'rokinon-14', iso: 'ISO 100', colorMode: 'Mode IIIa (sRGB Vivid)', sharpening: 'Medium High' },
+            { title: '14MM NIGHT SKY', lensId: 'rokinon-14', iso: 'ISO 800', wb: 'Tungsten', highIsoNr: 'High', colorMode: 'Mode II (Adobe RGB)' },
+            { title: '50MM SCENIC', lensId: 'nikon-50', iso: 'ISO 100', colorMode: 'Mode II (Adobe RGB)' },
+            { title: 'C90 LUNAR', lensId: 'celestron-c90', iso: 'ISO 100', metering: 'Spot', notes: 'Looney 11: 1/100s @ f/11.' }
+          ],
+          [
+            { title: 'TRIPOD DELAY', d4: 'On (Exp. Delay ~0.4s)', d2: 'On' },
+            { title: 'ASTRO MANUAL', d4: 'On (Exp. Delay ~0.4s)', d7: 'On' },
+            { title: 'SCENIC SPOT', d4: 'On (Exp. Delay ~0.4s)' },
+            { title: 'LUNAR 1000MM', d4: 'On (Exp. Delay ~0.4s)' }
+          ]
+        ),
+        makePreset(
+          'set-flash',
+          'Flash Photography Studio/Strobist',
+          '1/250s Auto FP, Modeling Flash ON, Flash WB, FV Lock on FUNC.',
+          [
+            { title: 'STUDIO 50MM SYNC', lensId: 'nikon-50', wb: 'Flash', iso: 'ISO 100', colorMode: 'Mode II (Adobe RGB)' },
+            { title: 'STROBIST 80-200', lensId: 'nikon-80-200', wb: 'Flash', iso: 'ISO 200', metering: 'Spot' },
+            { title: 'WIDE 14MM FLASH', lensId: 'rokinon-14', wb: 'Preset Custom', iso: 'ISO 200' },
+            { title: 'COMMANDER TTL', lensId: 'nikon-50', wb: 'Flash', iso: 'ISO 100' }
+          ],
+          [
+            { title: 'FLASH FP 1/250', e1: '1/250s (Auto FP)', e2: '1/60s', e3: 'TTL', e4: 'On', f4: 'FV Lock / Lens Data' },
+            { title: 'STROBIST MANUAL', e1: '1/250s (Auto FP)', e2: '1/60s', e3: 'Manual', e4: 'On' },
+            { title: 'SLOW SYNC DRAG', e1: '1/250s', e2: '1/15s', e3: 'TTL', e4: 'On' },
+            { title: 'CLS COMMANDER', e1: '1/250s (Auto FP)', e2: '1/60s', e3: 'Commander Mode', e4: 'On' }
+          ]
+        ),
+        makePreset(
+          'set-wildlife',
+          'Super-Telephoto & Wildlife',
+          'HSC 2.0x (8 fps) focus, Auto ISO cap 800, AF-C Release, Exposure Delay for C90.',
+          [
+            { title: '80-200 HSC 8FPS', lensId: 'nikon-80-200', autoIsoCap: 'Auto ISO (Cap 800)', quality: 'NEF (Compressed)' },
+            { title: '50-300 BARE HSC', lensId: 'nippon-50-300', iso: 'ISO 400', metering: 'Center-Weighted' },
+            { title: 'TC16A PERCHED', lensId: 'nippon-tc16a', iso: 'ISO 400', metering: 'Spot' },
+            { title: 'C90 2000MM EQ', lensId: 'celestron-c90', iso: 'ISO 400', metering: 'Spot' }
+          ],
+          [
+            { title: 'WILDLIFE AF-C', a1: 'Release', a4: 'Short', d4: 'Off' },
+            { title: 'TELE MANUAL', a1: 'Release', d4: 'Off' },
+            { title: 'TC16A TRACKING', a1: 'Release', a4: 'Short', d4: 'Off' },
+            { title: 'C90 2000MM', d4: 'On (Exp. Delay ~0.4s)' }
+          ]
+        )
+      ];
+
+      function defaultState() {
+        return {
+          activeTab: 'shooting',
+          globalCrop: 'DX',
+          activeSetId: 'set-my-d2x-locked',
+          lenses: deepClone(BASE_LENSES),
+          options: deepClone(BASE_OPTIONS),
+          library: deepClone(BUILTIN_LIBRARY),
+          shootingBanks: deepClone(MY_LOCKED_SHOOTING),
+          customBanks: deepClone(MY_LOCKED_CUSTOM)
+        };
+      }
+
+      var state = loadState();
+      var toastTimer = null;
+
+      function loadState() {
+        try {
+          var raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) return defaultState();
+          var parsed = JSON.parse(raw);
+          var base = defaultState();
+          return {
+            activeTab: ['shooting', 'custom', 'pairings', 'options'].indexOf(parsed.activeTab) >= 0 ? parsed.activeTab : 'shooting',
+            globalCrop: parsed.globalCrop === 'HSC' ? 'HSC' : 'DX',
+            activeSetId: parsed.activeSetId || base.activeSetId,
+            lenses: Array.isArray(parsed.lenses) && parsed.lenses.length ? parsed.lenses : base.lenses,
+            options: Object.assign(base.options, parsed.options || {}),
+            library: Array.isArray(parsed.library) && parsed.library.length ? parsed.library : base.library,
+            shootingBanks: Array.isArray(parsed.shootingBanks) && parsed.shootingBanks.length === 4 ? parsed.shootingBanks : base.shootingBanks,
+            customBanks: Array.isArray(parsed.customBanks) && parsed.customBanks.length === 4 ? parsed.customBanks : base.customBanks
+          };
+        } catch (err) {
+          return defaultState();
+        }
+      }
+
+      function saveState(msg) {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        } catch (err) {
+          // ignore storage quota errors
+        }
+        if (msg) showToast(msg);
+      }
+
+      function showToast(msg) {
+        var el = document.getElementById('toast');
+        el.textContent = msg;
+        el.classList.remove('hidden');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(function () {
+          el.classList.add('hidden');
+        }, 2200);
+      }
+
+      function getLens(id) {
+        for (var i = 0; i < state.lenses.length; i++) {
+          if (state.lenses[i].id === id) return state.lenses[i];
+        }
+        return state.lenses[0];
+      }
+
+      function getActiveSet() {
+        for (var i = 0; i < state.library.length; i++) {
+          if (state.library[i].id === state.activeSetId) return state.library[i];
+        }
+        return state.library[0];
+      }
+
+      function formatFocal(minMm, maxMm, factor) {
+        var lo = Math.round(minMm * factor);
+        var hi = Math.round((maxMm || minMm) * factor);
+        return lo === hi ? lo + 'mm' : lo + '-' + hi + 'mm';
+      }
+
+      function makeOptionsHtml(items, selectedVal) {
+        var list = items.slice();
+        if (selectedVal && list.indexOf(selectedVal) === -1) list.unshift(selectedVal);
+        return list.map(function (v) {
+          var sel = v === selectedVal ? ' selected' : '';
+          return '<option value="' + esc(v) + '"' + sel + '>' + esc(v) + '</option>';
+        }).join('');
+      }
+
+      function renderHeaderAndCrop() {
+        var isHsc = state.globalCrop === 'HSC';
+        var dxBtn = document.getElementById('crop-dx-btn');
+        var hscBtn = document.getElementById('crop-hsc-btn');
+        dxBtn.className = isHsc ? '' : 'active-dx';
+        hscBtn.className = isHsc ? 'active-hsc' : '';
+
+        var title = document.getElementById('active-crop-title');
+        title.textContent = isHsc ? 'High-Speed Crop / HSC (2.0x Crop)' : 'Standard DX (1.5x Crop)';
+        title.style.color = isHsc ? 'var(--red)' : 'var(--yellow)';
+        document.getElementById('active-crop-specs').textContent = isHsc ? '6.8 MP • 3216x2136 • 8 fps' : '12.4 MP • 4288x2848 • 5 fps';
+        document.getElementById('active-crop-badge').textContent = isHsc ? '2.0x' : '1.5x';
+
+        var activeSet = getActiveSet();
+        var lbl = document.getElementById('active-set-label');
+        if (activeSet) {
+          lbl.textContent = activeSet.name.length > 22 ? activeSet.name.slice(0, 20) + '...' : activeSet.name;
+        }
+      }
+
+      function renderTabs() {
+        var btns = document.querySelectorAll('.tab-btn');
+        for (var i = 0; i < btns.length; i++) {
+          var tab = btns[i].getAttribute('data-tab');
+          btns[i].classList.toggle('active', tab === state.activeTab);
+        }
+        document.getElementById('tab-shooting').classList.toggle('hidden', state.activeTab !== 'shooting');
+        document.getElementById('tab-custom').classList.toggle('hidden', state.activeTab !== 'custom');
+        document.getElementById('tab-pairings').classList.toggle('hidden', state.activeTab !== 'pairings');
+        document.getElementById('tab-options').classList.toggle('hidden', state.activeTab !== 'options');
+      }
+
+      function buildSelect(label, optionKey, currentValue, bankType, bankId, field) {
+        var items = state.options[optionKey] || [];
+        return (
+          '<div class="field">' +
+            '<label>' + esc(label) + '</label>' +
+            '<select class="control" data-banktype="' + bankType + '" data-bankid="' + bankId + '" data-field="' + field + '">' +
+              makeOptionsHtml(items, currentValue) +
+            '</select>' +
+          '</div>'
+        );
+      }
+
+      function renderShootingBanks() {
+        var container = document.getElementById('tab-shooting');
+        var factor = state.globalCrop === 'HSC' ? 2.0 : 1.5;
+
+        var cardsHtml = state.shootingBanks.map(function (b) {
+          var lens = getLens(b.lensId);
+          var actual = formatFocal(lens.minMm, lens.maxMm, 1);
+          var eq = formatFocal(lens.minMm, lens.maxMm, factor);
+          var len = (b.title || '').length;
+          var lcdText = (b.title || '').slice(0, 20).toUpperCase();
+          var lensOpts = state.lenses.map(function (l) {
+            var sel = l.id === b.lensId ? ' selected' : '';
+            return '<option value="' + esc(l.id) + '"' + sel + '>' + esc(l.name) + ' (' + (l.cpu ? 'CPU' : 'Non-CPU') + ')</option>';
+          }).join('');
+
+          return (
+            '<article class="bank-card">' +
+              '<div class="bank-card-header">' +
+                '<div style="display:flex;align-items:center;gap:10px;">' +
+                  '<div class="bank-id-badge mono">' + b.id + '</div>' +
+                  '<div>' +
+                    '<div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">' +
+                      '<strong style="font-size:13px;">SHOOTING BANK ' + b.id + '</strong>' +
+                      '<span class="pill ' + (lens.cpu ? 'pill-cpu' : 'pill-noncpu') + '">' + (lens.cpu ? 'CPU' : 'Non-CPU') + '</span>' +
+                    '</div>' +
+                    '<div class="mono" style="font-size:11px;color:var(--yellow);">' +
+                      actual + ' &rarr; <strong>' + eq + '</strong> (' + state.globalCrop + ' ' + factor.toFixed(1) + 'x)' +
+                    '</div>' +
+                  '</div>' +
+                '</div>' +
+                '<span class="pill">Paired: ' + b.id + '/' + b.id + '</span>' +
+              '</div>' +
+
+              '<div class="field">' +
+                '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:3px;">' +
+                  '<label style="margin:0;">20-Char LCD Bank Title</label>' +
+                  '<span class="mono" id="shoot-count-' + b.id + '" style="font-size:10px;color:' + (len >= 20 ? 'var(--red)' : 'var(--muted)') + ';">' + len + '/20</span>' +
+                '</div>' +
+                '<input type="text" maxlength="20" class="control mono" value="' + esc(b.title) + '" data-banktype="shooting" data-bankid="' + b.id + '" data-field="title" style="text-transform:uppercase;" />' +
+                '<div class="lcd-preview mono" style="margin-top:6px;">' +
+                  '<span id="shoot-lcd-' + b.id + '">SHOOT: ' + esc(lcdText) + '</span>' +
+                  '<span>[' + b.id + ']</span>' +
+                '</div>' +
+              '</div>' +
+
+              '<div class="field">' +
+                '<label>Primary Assigned Lens</label>' +
+                '<select class="control" data-banktype="shooting" data-bankid="' + b.id + '" data-field="lensId">' + lensOpts + '</select>' +
+              '</div>' +
+
+              '<div class="field-group">' +
+                '<div class="field-group-title">Exposure, Color &amp; Image Quality</div>' +
+                '<div class="grid-3">' +
+                  buildSelect('Metering', 'metering', b.metering, 'shooting', b.id, 'metering') +
+                  buildSelect('ISO', 'iso', b.iso, 'shooting', b.id, 'iso') +
+                  buildSelect('Auto ISO Cap', 'autoIsoCap', b.autoIsoCap, 'shooting', b.id, 'autoIsoCap') +
+                  buildSelect('White Balance', 'wb', b.wb, 'shooting', b.id, 'wb') +
+                  buildSelect('Color Mode', 'colorMode', b.colorMode, 'shooting', b.id, 'colorMode') +
+                  buildSelect('Sharpening', 'sharpening', b.sharpening, 'shooting', b.id, 'sharpening') +
+                  buildSelect('Tone Comp', 'toneComp', b.toneComp, 'shooting', b.id, 'toneComp') +
+                  buildSelect('High ISO NR', 'highIsoNr', b.highIsoNr, 'shooting', b.id, 'highIsoNr') +
+                  buildSelect('Image Quality', 'quality', b.quality, 'shooting', b.id, 'quality') +
+                '</div>' +
+              '</div>' +
+
+              '<div class="field">' +
+                '<label>Field Notes</label>' +
+                '<textarea class="control" data-banktype="shooting" data-bankid="' + b.id + '" data-field="notes">' + esc(b.notes) + '</textarea>' +
+              '</div>' +
+            '</article>'
+          );
+        }).join('');
+
+        container.innerHTML = '<div class="bank-grid">' + cardsHtml + '</div>';
+      }
+
+      function renderCustomBanks() {
+        var container = document.getElementById('tab-custom');
+
+        var cardsHtml = state.customBanks.map(function (c) {
+          var len = (c.title || '').length;
+          var lcdText = (c.title || '').slice(0, 20).toUpperCase();
+          return (
+            '<article class="bank-card">' +
+              '<div class="bank-card-header">' +
+                '<div style="display:flex;align-items:center;gap:10px;">' +
+                  '<div class="bank-id-badge mono">' + c.id + '</div>' +
+                  '<div>' +
+                    '<strong style="font-size:13px;">CUSTOM SETTINGS BANK ' + c.id + '</strong>' +
+                    '<div style="font-size:11px;color:var(--muted);">Groups a (AF) • b (Metering) • c (Timers) • d (Shoot) • e (Flash) • f (Controls)</div>' +
+                  '</div>' +
+                '</div>' +
+                (c.d4 && c.d4.indexOf('On') === 0 ? '<span class="pill pill-red">EXP DELAY ON</span>' : '<span class="pill">Paired: ' + c.id + '/' + c.id + '</span>') +
+              '</div>' +
+
+              '<div class="field">' +
+                '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:3px;">' +
+                  '<label style="margin:0;">20-Char Custom Bank Title</label>' +
+                  '<span class="mono" id="custom-count-' + c.id + '" style="font-size:10px;color:' + (len >= 20 ? 'var(--red)' : 'var(--muted)') + ';">' + len + '/20</span>' +
+                '</div>' +
+                '<input type="text" maxlength="20" class="control mono" value="' + esc(c.title) + '" data-banktype="custom" data-bankid="' + c.id + '" data-field="title" style="text-transform:uppercase;" />' +
+                '<div class="lcd-preview mono" style="margin-top:6px;">' +
+                  '<span id="custom-lcd-' + c.id + '">CUST: ' + esc(lcdText) + '</span>' +
+                  '<span>[' + c.id + ']</span>' +
+                '</div>' +
+              '</div>' +
+
+              '<div class="field-group">' +
+                '<div class="field-group-title">Group a: Autofocus</div>' +
+                '<div class="grid-3">' +
+                  buildSelect('a1 AF-C Priority', 'a1', c.a1, 'custom', c.id, 'a1') +
+                  buildSelect('a2 AF-S Priority', 'a2', c.a2, 'custom', c.id, 'a2') +
+                  buildSelect('a4 Lock-On', 'a4', c.a4, 'custom', c.id, 'a4') +
+                '</div>' +
+              '</div>' +
+
+              '<div class="field-group">' +
+                '<div class="field-group-title">Group b &amp; c: Metering / Exposure &amp; Timers</div>' +
+                '<div class="grid-3">' +
+                  buildSelect('b1 EV Step', 'b1', c.b1, 'custom', c.id, 'b1') +
+                  buildSelect('b4 Center-Wt Dia', 'b4', c.b4, 'custom', c.id, 'b4') +
+                  buildSelect('c2 Auto Meter Off', 'c2', c.c2, 'custom', c.id, 'c2') +
+                '</div>' +
+              '</div>' +
+
+              '<div class="field-group">' +
+                '<div class="field-group-title">Group d: Shooting / Display</div>' +
+                '<div class="grid-3">' +
+                  buildSelect('d1 Beep', 'd1', c.d1, 'custom', c.id, 'd1') +
+                  buildSelect('d2 Grid', 'd2', c.d2, 'custom', c.id, 'd2') +
+                  buildSelect('d4 Exposure Delay', 'd4', c.d4, 'custom', c.id, 'd4') +
+                  buildSelect('d5 File No. Seq', 'd5', c.d5, 'custom', c.id, 'd5') +
+                  buildSelect('d7 LCD Illum', 'd7', c.d7, 'custom', c.id, 'd7') +
+                '</div>' +
+              '</div>' +
+
+              '<div class="field-group">' +
+                '<div class="field-group-title">Group e: Bracketing / Flash</div>' +
+                '<div class="grid-2">' +
+                  buildSelect('e1 Flash Sync Speed', 'e1', c.e1, 'custom', c.id, 'e1') +
+                  buildSelect('e2 Flash Shutter Speed', 'e2', c.e2, 'custom', c.id, 'e2') +
+                  buildSelect('e3 Flash Control', 'e3', c.e3, 'custom', c.id, 'e3') +
+                  buildSelect('e4 Modeling Flash', 'e4', c.e4, 'custom', c.id, 'e4') +
+                '</div>' +
+              '</div>' +
+
+              '<div class="field-group">' +
+                '<div class="field-group-title">Group f: Controls</div>' +
+                buildSelect('f4 FUNC Button Assignment', 'f4', c.f4, 'custom', c.id, 'f4') +
+              '</div>' +
+
+              '<div class="field">' +
+                '<label>Custom Bank Notes</label>' +
+                '<textarea class="control" data-banktype="custom" data-bankid="' + c.id + '" data-field="notes">' + esc(c.notes) + '</textarea>' +
+              '</div>' +
+            '</article>'
+          );
+        }).join('');
+
+        container.innerHTML = '<div class="bank-grid">' + cardsHtml + '</div>';
+      }
+
+      function renderPairingsTab() {
+        var container = document.getElementById('tab-pairings');
+        var pairingRows = state.shootingBanks.map(function (b, idx) {
+          var c = state.customBanks[idx];
+          var lens = getLens(b.lensId);
+          return (
+            '<tr>' +
+              '<td><span class="pill" style="color:var(--yellow);border-color:var(--yellow);">' + b.id + ' / ' + c.id + '</span></td>' +
+              '<td><strong>' + esc(b.title) + '</strong></td>' +
+              '<td>' + esc(lens.name) + '</td>' +
+              '<td class="mono">' + formatFocal(lens.minMm, lens.maxMm, 1.5) + ' / ' + formatFocal(lens.minMm, lens.maxMm, 2.0) + '</td>' +
+              '<td>' + esc(b.notes) + '</td>' +
+            '</tr>'
+          );
+        }).join('');
+
+        var lensRows = state.lenses.map(function (l) {
+          return (
+            '<tr>' +
+              '<td><strong>' + esc(l.name) + '</strong></td>' +
+              '<td><span class="pill ' + (l.cpu ? 'pill-cpu' : 'pill-noncpu') + '">' + (l.cpu ? 'CPU (Auto)' : 'Non-CPU') + '</span></td>' +
+              '<td class="mono">' + formatFocal(l.minMm, l.maxMm, 1) + ' ' + esc(l.aperture) + '</td>' +
+              '<td class="mono" style="color:var(--yellow);">' + formatFocal(l.minMm, l.maxMm, 1.5) + '</td>' +
+              '<td class="mono" style="color:#ff8b80;">' + formatFocal(l.minMm, l.maxMm, 2.0) + '</td>' +
+              '<td>' + esc(l.note) + '</td>' +
+            '</tr>'
+          );
+        }).join('');
+
+        container.innerHTML = (
+          '<div style="display:flex;flex-direction:column;gap:16px;">' +
+            '<div>' +
+              '<h2 style="font-size:14px;font-weight:800;margin-bottom:8px;">1-to-1 Locked Bank Pairings (Shooting &amp; Custom)</h2>' +
+              '<div class="table-wrap"><table>' +
+                '<thead><tr><th>Pair</th><th>Bank Title</th><th>Primary Lens</th><th>DX / HSC Equiv</th><th>Notes</th></tr></thead>' +
+                '<tbody>' + pairingRows + '</tbody>' +
+              '</table></div>' +
+            '</div>' +
+            '<div>' +
+              '<h2 style="font-size:14px;font-weight:800;margin-bottom:4px;">Global Non-CPU Lens Registry &amp; Full Kit Math</h2>' +
+              '<p style="font-size:11.5px;color:var(--muted);margin-bottom:8px;">Only the 3 Non-CPU setups need FUNC button registration. Your Rokinon 14mm f/2.8 is AE-chipped and registers automatically (lock ring at f/22).</p>' +
+              '<div class="table-wrap"><table>' +
+                '<thead><tr><th>Lens</th><th>Type</th><th>Actual</th><th>DX (1.5x)</th><th>HSC (2.0x)</th><th>D2X Field Note</th></tr></thead>' +
+                '<tbody>' + lensRows + '</tbody>' +
+              '</table></div>' +
+            '</div>' +
+          '</div>'
+        );
+      }
+
+      function renderOptionsTab() {
+        var container = document.getElementById('tab-options');
+        var labels = {
+          metering: 'Metering Modes',
+          iso: 'ISO Values',
+          autoIsoCap: 'Auto ISO Cap',
+          wb: 'White Balance',
+          colorMode: 'Color Modes',
+          sharpening: 'Sharpening',
+          toneComp: 'Tone Comp',
+          highIsoNr: 'High ISO NR',
+          quality: 'Image Quality',
+          e1: 'e1 Flash Sync Speed',
+          e2: 'e2 Flash Shutter Speed',
+          e3: 'e3 Flash Control',
+          f4: 'f4 FUNC Button'
+        };
+
+        var html = '<div class="bank-grid">';
+        Object.keys(labels).forEach(function (key) {
+          var chips = (state.options[key] || []).map(function (opt) {
+            return (
+              '<span class="chip">' + esc(opt) +
+                '<button type="button" data-del-opt-key="' + key + '" data-del-opt-val="' + esc(opt) + '" title="Remove">&times;</button>' +
+              '</span>'
+            );
+          }).join('');
+
+          html += (
+            '<div class="panel">' +
+              '<div style="font-size:12px;font-weight:800;color:var(--yellow);margin-bottom:8px;">' + esc(labels[key]) + '</div>' +
+              '<div class="chip-list" style="margin-bottom:10px;">' + chips + '</div>' +
+              '<div style="display:flex;gap:6px;">' +
+                '<input type="text" class="control" id="add-opt-input-' + key + '" placeholder="Add custom option..." />' +
+                '<button type="button" class="btn btn-primary btn-sm" data-add-opt-key="' + key + '">Add</button>' +
+              '</div>' +
+            '</div>'
+          );
+        });
+        html += '</div>';
+        container.innerHTML = html;
+      }
+
+      function renderLibraryList() {
+        var listEl = document.getElementById('library-list');
+        listEl.innerHTML = state.library.map(function (s) {
+          var isActive = s.id === state.activeSetId;
+          return (
+            '<div class="panel" style="border-color:' + (isActive ? 'var(--yellow)' : 'var(--border)') + ';">' +
+              '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:4px;">' +
+                '<strong style="font-size:13px;">' + esc(s.name) + '</strong>' +
+                '<span class="pill" style="' + (isActive ? 'background:var(--yellow);color:#000;border-color:var(--yellow);' : '') + '">' + (isActive ? 'ACTIVE' : (s.builtIn ? 'PRESET' : 'CUSTOM')) + '</span>' +
+              '</div>' +
+              '<p style="font-size:11.5px;color:var(--muted);margin-bottom:10px;">' + esc(s.description || '') + '</p>' +
+              '<div style="display:flex;flex-wrap:wrap;gap:6px;">' +
+                '<button type="button" class="btn btn-primary btn-sm" data-lib-load="' + esc(s.id) + '">Load Set</button>' +
+                '<button type="button" class="btn btn-sm" data-lib-dup="' + esc(s.id) + '">Duplicate</button>' +
+                (!s.builtIn ? '<button type="button" class="btn btn-sm btn-danger" data-lib-del="' + esc(s.id) + '">Delete</button>' : '') +
+              '</div>' +
+            '</div>'
+          );
+        }).join('');
+      }
+
+      function printCheatSheet() {
+        var today = new Date().toLocaleDateString();
+        var activeSet = getActiveSet();
+        var setName = activeSet ? activeSet.name : 'Custom Setup';
+
+        document.getElementById('print-date-1').textContent = 'Printed ' + today;
+        document.getElementById('print-date-2').textContent = 'Printed ' + today;
+        document.getElementById('print-set-name-1').textContent = setName;
+        document.getElementById('print-set-name-2').textContent = setName;
+
+        document.getElementById('print-shooting-grid').innerHTML = state.shootingBanks.map(function (b) {
+          var lens = getLens(b.lensId);
+          return (
+            '<div class="print-card">' +
+              '<div class="print-card-title">' +
+                '<span class="print-badge">BANK ' + b.id + '</span>' +
+                '<span>' + esc(b.title) + '</span>' +
+              '</div>' +
+              '<div class="print-row"><strong>Lens:</strong> ' + esc(lens.name) + ' (' + formatFocal(lens.minMm, lens.maxMm, 1.5) + ' DX / ' + formatFocal(lens.minMm, lens.maxMm, 2.0) + ' HSC)</div>' +
+              '<div class="print-row"><strong>Meter / ISO:</strong> ' + esc(b.metering) + ' • ' + esc(b.iso) + ' • Cap: ' + esc(b.autoIsoCap) + '</div>' +
+              '<div class="print-row"><strong>WB / Color:</strong> ' + esc(b.wb) + ' • ' + esc(b.colorMode) + '</div>' +
+              '<div class="print-row"><strong>Sharp / Tone / NR:</strong> ' + esc(b.sharpening) + ' • ' + esc(b.toneComp) + ' • ' + esc(b.highIsoNr) + '</div>' +
+              '<div class="print-row"><strong>Quality:</strong> ' + esc(b.quality) + '</div>' +
+              '<div class="print-row"><strong>Notes:</strong> ' + esc(b.notes) + '</div>' +
+            '</div>'
+          );
+        }).join('');
+
+        var nonCpuLenses = state.lenses.filter(function (l) { return !l.cpu; });
+        document.getElementById('print-noncpu-body').innerHTML = nonCpuLenses.map(function (l) {
+          return (
+            '<tr>' +
+              '<td><strong>' + esc(l.name) + '</strong></td>' +
+              '<td class="mono">' + formatFocal(l.minMm, l.maxMm, 1) + '</td>' +
+              '<td class="mono">' + esc(l.aperture) + '</td>' +
+              '<td class="mono">' + formatFocal(l.minMm, l.maxMm, 1.5) + ' / ' + formatFocal(l.minMm, l.maxMm, 2.0) + '</td>' +
+              '<td>' + esc(l.note) + '</td>' +
+            '</tr>'
+          );
+        }).join('');
+
+        document.getElementById('print-custom-grid').innerHTML = state.customBanks.map(function (c) {
+          return (
+            '<div class="print-card">' +
+              '<div class="print-card-title">' +
+                '<span class="print-badge">CUSTOM ' + c.id + '</span>' +
+                '<span>' + esc(c.title) + '</span>' +
+              '</div>' +
+              '<div class="print-row"><strong>a (AF):</strong> a1 ' + esc(c.a1) + ' • a2 ' + esc(c.a2) + ' • a4 ' + esc(c.a4) + '</div>' +
+              '<div class="print-row"><strong>b/c (Meter/Timer):</strong> b1 ' + esc(c.b1) + ' • b4 ' + esc(c.b4) + ' • c2 ' + esc(c.c2) + '</div>' +
+              '<div class="print-row"><strong>d (Shoot):</strong> d1 ' + esc(c.d1) + ' • d2 ' + esc(c.d2) + ' • <strong>d4 ' + esc(c.d4) + '</strong> • d5 ' + esc(c.d5) + ' • d7 ' + esc(c.d7) + '</div>' +
+              '<div class="print-row"><strong>e (Flash):</strong> e1 ' + esc(c.e1) + ' • e2 ' + esc(c.e2) + ' • e3 ' + esc(c.e3) + ' • e4 ' + esc(c.e4) + '</div>' +
+              '<div class="print-row"><strong>f (Control):</strong> f4 FUNC = ' + esc(c.f4) + '</div>' +
+              '<div class="print-row"><strong>Notes:</strong> ' + esc(c.notes) + '</div>' +
+            '</div>'
+          );
+        }).join('');
+
+        window.print();
+      }
+
+      function renderAll() {
+        renderHeaderAndCrop();
+        renderTabs();
+        renderShootingBanks();
+        renderCustomBanks();
+        renderPairingsTab();
+        renderOptionsTab();
+      }
+
+      /* Event Delegation & Handlers */
+      document.getElementById('crop-dx-btn').addEventListener('click', function () {
+        state.globalCrop = 'DX';
+        saveState('Switched to DX 1.5x view');
+        renderAll();
+      });
+      document.getElementById('crop-hsc-btn').addEventListener('click', function () {
+        state.globalCrop = 'HSC';
+        saveState('Switched to HSC 2.0x view');
+        renderAll();
+      });
+
+      document.querySelectorAll('.tab-btn').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          state.activeTab = btn.getAttribute('data-tab');
+          saveState();
+          renderTabs();
+        });
+      });
+
+      document.body.addEventListener('input', function (e) {
+        var t = e.target;
+        var type = t.getAttribute('data-banktype');
+        var id = t.getAttribute('data-bankid');
+        var field = t.getAttribute('data-field');
+        if (!type || !id || !field) return;
+        if (field !== 'title' && field !== 'notes') return;
+
+        var list = type === 'shooting' ? state.shootingBanks : state.customBanks;
+        var item = list.find(function (x) { return x.id === id; });
+        if (!item) return;
+        item[field] = t.value;
+        saveState();
+
+        if (field === 'title') {
+          var countEl = document.getElementById((type === 'shooting' ? 'shoot' : 'custom') + '-count-' + id);
+          var lcdEl = document.getElementById((type === 'shooting' ? 'shoot' : 'custom') + '-lcd-' + id);
+          if (countEl) {
+            countEl.textContent = t.value.length + '/20';
+            countEl.style.color = t.value.length >= 20 ? 'var(--red)' : 'var(--muted)';
+          }
+          if (lcdEl) {
+            lcdEl.textContent = (type === 'shooting' ? 'SHOOT: ' : 'CUST: ') + t.value.slice(0, 20).toUpperCase();
+          }
+        }
+      });
+
+      document.body.addEventListener('change', function (e) {
+        var t = e.target;
+        var type = t.getAttribute('data-banktype');
+        var id = t.getAttribute('data-bankid');
+        var field = t.getAttribute('data-field');
+        if (!type || !id || !field || t.tagName !== 'SELECT') return;
+
+        var list = type === 'shooting' ? state.shootingBanks : state.customBanks;
+        var item = list.find(function (x) { return x.id === id; });
+        if (!item) return;
+        item[field] = t.value;
+        saveState('Saved ' + type + ' bank ' + id);
+        if (field === 'lensId' || field === 'd4') renderAll();
+      });
+
+      document.body.addEventListener('click', function (e) {
+        var t = e.target;
+        var addKey = t.getAttribute('data-add-opt-key');
+        if (addKey) {
+          var inp = document.getElementById('add-opt-input-' + addKey);
+          var val = inp ? inp.value.trim() : '';
+          if (val && state.options[addKey].indexOf(val) === -1) {
+            state.options[addKey].push(val);
+            saveState('Added "' + val + '"');
+            renderAll();
+          }
+          return;
+        }
+        var delKey = t.getAttribute('data-del-opt-key');
+        if (delKey) {
+          var delVal = t.getAttribute('data-del-opt-val');
+          if (state.options[delKey].length > 1) {
+            state.options[delKey] = state.options[delKey].filter(function (x) { return x !== delVal; });
+            saveState('Removed "' + delVal + '"');
+            renderAll();
+          }
+          return;
+        }
+        var loadId = t.getAttribute('data-lib-load');
+        if (loadId) {
+          var found = state.library.find(function (s) { return s.id === loadId; });
+          if (found) {
+            state.activeSetId = found.id;
+            state.shootingBanks = deepClone(found.shootingBanks);
+            state.customBanks = deepClone(found.customBanks);
+            saveState('Loaded "' + found.name + '"');
+            document.getElementById('library-modal').classList.add('hidden');
+            renderAll();
+          }
+          return;
+        }
+        var dupId = t.getAttribute('data-lib-dup');
+        if (dupId) {
+          var orig = state.library.find(function (s) { return s.id === dupId; });
+          if (orig) {
+            var copy = deepClone(orig);
+            copy.id = 'set-' + Date.now();
+            copy.name = orig.name + ' (Copy)';
+            copy.builtIn = false;
+            state.library.push(copy);
+            saveState('Duplicated "' + orig.name + '"');
+            renderLibraryList();
+          }
+          return;
+        }
+        var delId = t.getAttribute('data-lib-del');
+        if (delId) {
+          state.library = state.library.filter(function (s) { return s.id !== delId; });
+          if (state.activeSetId === delId) state.activeSetId = state.library[0].id;
+          saveState('Deleted custom set');
+          renderLibraryList();
+          renderHeaderAndCrop();
+        }
+      });
+
+      /* Modals */
+      document.getElementById('open-library-btn').addEventListener('click', function () {
+        renderLibraryList();
+        document.getElementById('library-modal').classList.remove('hidden');
+      });
+      document.getElementById('close-library-btn').addEventListener('click', function () {
+        document.getElementById('library-modal').classList.add('hidden');
+      });
+      document.getElementById('open-save-set-btn').addEventListener('click', function () {
+        document.getElementById('new-set-name').value = '';
+        document.getElementById('new-set-desc').value = '';
+        document.getElementById('save-set-modal').classList.remove('hidden');
+      });
+      document.getElementById('library-save-new-btn').addEventListener('click', function () {
+        document.getElementById('library-modal').classList.add('hidden');
+        document.getElementById('new-set-name').value = '';
+        document.getElementById('new-set-desc').value = '';
+        document.getElementById('save-set-modal').classList.remove('hidden');
+      });
+      document.getElementById('close-save-set-btn').addEventListener('click', function () {
+        document.getElementById('save-set-modal').classList.add('hidden');
+      });
+      document.getElementById('cancel-save-set-btn').addEventListener('click', function () {
+        document.getElementById('save-set-modal').classList.add('hidden');
+      });
+      document.getElementById('save-set-form').addEventListener('submit', function (e) {
+        e.preventDefault();
+        var name = document.getElementById('new-set-name').value.trim();
+        var desc = document.getElementById('new-set-desc').value.trim();
+        if (!name) return;
+        var newSet = {
+          id: 'set-' + Date.now(),
+          name: name,
+          description: desc,
+          builtIn: false,
+          shootingBanks: deepClone(state.shootingBanks),
+          customBanks: deepClone(state.customBanks)
+        };
+        state.library.push(newSet);
+        state.activeSetId = newSet.id;
+        saveState('Saved "' + name + '" to Library');
+        document.getElementById('save-set-modal').classList.add('hidden');
+        renderHeaderAndCrop();
+      });
+
+      /* Print */
+      document.getElementById('print-btn').addEventListener('click', printCheatSheet);
+
+      /* Export / Import / Reset */
+      document.getElementById('export-json-btn').addEventListener('click', function () {
+        var blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+        var url = URL.createObjectURL(blob);
+        var a = document.createElement('a');
+        a.href = url;
+        a.download = 'nikon-d2x-master-banks-' + new Date().toISOString().slice(0, 10) + '.json';
+        a.click();
+        URL.revokeObjectURL(url);
+        showToast('Exported JSON backup');
+      });
+
+      document.getElementById('import-json-input').addEventListener('change', function (e) {
+        var file = e.target.files && e.target.files[0];
+        if (!file) return;
+        var reader = new FileReader();
+        reader.onload = function (ev) {
+          try {
+            var parsed = JSON.parse(ev.target.result);
+            if (Array.isArray(parsed.shootingBanks) && Array.isArray(parsed.customBanks)) {
+              state = Object.assign(defaultState(), parsed);
+              saveState('Imported JSON configuration');
+              renderAll();
+            } else {
+              showToast('Invalid JSON format');
+            }
+          } catch (err) {
+            showToast('Could not parse JSON file');
+          }
+        };
+        reader.readAsText(file);
+        e.target.value = '';
+      });
+
+      document.getElementById('reset-defaults-btn').addEventListener('click', function () {
+        document.getElementById('reset-modal').classList.remove('hidden');
+      });
+      document.getElementById('cancel-reset-btn').addEventListener('click', function () {
+        document.getElementById('reset-modal').classList.add('hidden');
+      });
+      document.getElementById('confirm-reset-btn').addEventListener('click', function () {
+        state = defaultState();
+        saveState('Restored default D2X A-D Locked setup');
+        document.getElementById('reset-modal').classList.add('hidden');
+        renderAll();
+      });
+
+      renderAll();
+    })();
+  </script>
+</body>
+</html>
